@@ -1,0 +1,1179 @@
+/* EthnoPharma Knowledge Graph Modern Web Explorer */
+
+const VIEW_METADATA = {
+  remedies: {
+    title: "Classical Formulations",
+    subtitle: "Explore provenance-backed preparations across twelve global medical traditions, linked to canonical molecules, preparation protocols, and safety rules.",
+  },
+  ayurveda: {
+    title: "Ayurveda Materia Medica (Dravyaguna Vijnana)",
+    subtitle: "Classical monographs mapped to Rasa (taste), Guna (qualities), Virya (potency), Vipaka (post-digestive effect), Dosha action, pharmacopoeial volumes, and mandatory Shodhana purification rules.",
+  },
+  concordance: {
+    title: "Cross-Cultural Translation and Function Concordance",
+    subtitle: "Search any species by its local name in Sanskrit, Hindi, Mandarin, Pinyin, Zulu, Yoruba, Māori, Hawaiian, Quechua, Urdu, Tibetan, Japanese, or English to compare translated names and divergent therapeutic uses.",
+  },
+  cross: {
+    title: "Cross-Tradition Unified Molecules",
+    subtitle: "Exact chemical structures unified by 27-character Standard International Chemical Identifier Key independently used across two or more medical traditions.",
+  },
+  repurposing: {
+    title: "Multi-Hop Drug Repurposing Engine",
+    subtitle: "Deterministic pathways linking traditional organisms and canonical molecules to validated protein targets and modern disease associations from ChEMBL and Open Targets.",
+  },
+  lab: {
+    title: "Grounded Query and Database Sandbox",
+    subtitle: "Ask natural-language ethnopharmacology questions or execute read-only database queries protected by a three-second timeout and mutation blocklist.",
+  },
+};
+
+const state = {
+  activeTab: "remedies",
+  loadedTabs: new Set(),
+  selectedTradition: "all",
+  selectedKingdom: "all",
+  selectedAyurClass: "all",
+  selectedAyurVirya: "all",
+  drawerHistory: [],
+  currentDrawerEntry: null,
+  askAbortController: null,
+};
+
+function cleanText(value) {
+  if (value === null || value === undefined) return "";
+  return String(value).replace(/\u2014/g, "; ");
+}
+
+function esc(value) {
+  return cleanText(value).replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[m]));
+}
+
+function orFallback(value, fallback = "Not specified") {
+  const txt = cleanText(value).trim();
+  return txt ? esc(txt) : fallback;
+}
+
+function debounce(fn, ms = 200) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+
+function safetyLabel(sev) {
+  const map = {
+    low: "Low Risk",
+    moderate: "Moderate Risk",
+    high: "High Risk",
+    critical_toxic_raw: "Critical Toxic Raw: Mandatory Shodhana",
+  };
+  return map[sev] || cleanText(sev) || "Unspecified";
+}
+
+function evidenceLabel(tier) {
+  const map = {
+    human_clinical: "Human Clinical Evidence",
+    approved_mechanism: "Approved Clinical Mechanism",
+    in_vivo_animal: "In Vivo Animal Studies",
+    in_vitro: "In Vitro Studies",
+    phytochemical_isolation: "Phytochemical Isolation",
+    ethnobotanical_survey: "Ethnobotanical Survey",
+    classical_text: "Classical Textual Record",
+  };
+  return map[tier] || cleanText(tier) || "Unspecified";
+}
+
+function modeLabel(mode) {
+  const map = {
+    deterministic_db_only: "Deterministic Database Retrieval",
+    llm_text_to_sql_grounded: "Grounded Language Model Query",
+  };
+  return map[mode] || cleanText(mode);
+}
+
+function viryaBadgeClass(virya) {
+  const low = cleanText(virya).toLowerCase();
+  if (low.includes("ushna")) return "b-warm";
+  if (low.includes("sheeta")) return "b-cool";
+  return "b-neutral";
+}
+
+function parseCompoundChips(raw) {
+  if (!raw) return "";
+  const sep = raw.includes(";") ? ";" : ",";
+  return raw
+    .split(sep)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((item) => {
+      const m = item.match(/^(.*)\s+\[([A-Z0-9\-]+)\]$/);
+      if (m) {
+        const [, name, ik] = m;
+        return `<button type="button" class="comp-chip" data-compound="${esc(ik)}">${esc(name)} <code>${esc(ik.slice(0, 14))}</code></button>`;
+      }
+      return `<button type="button" class="comp-chip" data-compound="${esc(item)}">${esc(item)}</button>`;
+    })
+    .join("");
+}
+
+/* ==================== THEME ==================== */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("ethnopharma-theme", theme);
+  const icon = theme === "dark" ? "&#9728;" : "&#9790;";
+  document.querySelectorAll(".theme-icon-slot").forEach((el) => {
+    el.innerHTML = icon;
+  });
+  const label = document.getElementById("themeLabel");
+  if (label) {
+    label.textContent = theme === "dark" ? "Light Appearance" : "Dark Appearance";
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("ethnopharma-theme") || "light";
+  applyTheme(saved);
+  const toggle = () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : "dark");
+  };
+  document.getElementById("themeToggle").addEventListener("click", toggle);
+  document.getElementById("themeToggleMobile").addEventListener("click", toggle);
+}
+
+/* ==================== STATISTICS AND TRADITION PILLS ==================== */
+function renderTraditionPills(traditions, counts, totalFormulations) {
+  const wrap = document.getElementById("traditionPills");
+  const items = [
+    { value: "all", label: "All Traditions", count: totalFormulations },
+    ...traditions.map((t) => ({ value: t, label: t, count: counts[t] ?? 0 })),
+  ];
+  wrap.innerHTML = items
+    .map(
+      (item) => `
+      <button type="button" class="filter-pill ${state.selectedTradition === item.value ? "active" : ""}" data-tradition="${esc(item.value)}">
+        <span>${esc(item.label)}</span>
+        <span class="pill-count">${item.count}</span>
+      </button>`
+    )
+    .join("");
+}
+
+async function loadStats() {
+  const s = await (await fetch("/api/stats")).json();
+  document.getElementById("mOrganisms").textContent = (s.organisms ?? 0).toLocaleString();
+  document.getElementById("mCompounds").textContent = (s.compounds ?? 0).toLocaleString();
+  document.getElementById("mTargets").textContent = (s.protein_targets ?? 0).toLocaleString();
+  document.getElementById("mDiseases").textContent = (s.diseases ?? 0).toLocaleString();
+
+  document.getElementById("navCountFormulations").textContent = (s.formulations ?? 0).toLocaleString();
+  document.getElementById("navCountAyurveda").textContent = (s.ayurveda_dravyaguna ?? 0).toLocaleString();
+  document.getElementById("navCountConcordance").textContent = (s.cross_cultural_organisms ?? 0).toLocaleString();
+  document.getElementById("navCountCross").textContent = (s.cross_tradition_compounds ?? 0).toLocaleString();
+  document.getElementById("navCountTargets").textContent = (s.target_diseases ?? 0).toLocaleString();
+
+  renderTraditionPills(s.traditions || [], s.tradition_counts || {}, s.formulations ?? 0);
+}
+
+/* ==================== TAB 1: FORMULATIONS ==================== */
+function updateRemedyResetVisibility() {
+  const q = document.getElementById("remedyQ").value.trim();
+  const safety = document.getElementById("safetySelect").value;
+  const shodhana = document.getElementById("shodhanaToggle").checked;
+  const active = Boolean(q || state.selectedTradition !== "all" || safety !== "all" || state.selectedKingdom !== "all" || shodhana);
+  document.getElementById("remedyResetBtn").classList.toggle("hidden", !active);
+  document.getElementById("remedyClearQ").classList.toggle("hidden", !q);
+  const kbd = document.getElementById("remedyKbd");
+  if (kbd) kbd.classList.toggle("hidden", Boolean(q));
+}
+
+async function loadRemedies() {
+  updateRemedyResetVisibility();
+  const params = new URLSearchParams({
+    q: document.getElementById("remedyQ").value,
+    tradition: state.selectedTradition,
+    safety: document.getElementById("safetySelect").value,
+    kingdom: state.selectedKingdom,
+    shodhana_only: document.getElementById("shodhanaToggle").checked ? "true" : "false",
+  });
+  const data = await (await fetch(`/api/remedies?${params}`)).json();
+  document.getElementById("remedyMeta").textContent = `Showing ${data.count} provenance-backed formulation${data.count === 1 ? "" : "s"}`;
+  const el = document.getElementById("remedyResults");
+
+  if (!data.results.length) {
+    el.innerHTML = `<div class="empty-state">No verified formulations matched your active filters. Try clearing one filter or searching by botanical or local name.</div>`;
+    return;
+  }
+
+  el.innerHTML = data.results
+    .map((r) => {
+      const isDanger = r.safety_severity === "high" || r.safety_severity === "critical_toxic_raw";
+      const isLow = r.safety_severity === "low";
+      const alertClass = isDanger ? "danger" : isLow ? "low-note" : "";
+
+      const dgRibbon = r.sanskrit_name
+        ? `<div class="dg-ribbon">
+            <span><strong>Sanskrit:</strong> ${esc(r.sanskrit_name)}</span>
+            ${r.rasa ? `<span><strong>Rasa:</strong> ${esc(r.rasa)}</span>` : ""}
+            ${r.virya ? `<span><strong>Virya:</strong> ${esc(r.virya)}</span>` : ""}
+            ${r.dosha_karma ? `<span><strong>Dosha Action:</strong> ${esc(r.dosha_karma)}</span>` : ""}
+            ${r.api_reference ? `<span><strong>Pharmacopoeia:</strong> ${esc(r.api_reference)}</span>` : ""}
+          </div>`
+        : "";
+
+      const primaryCount = r.active_compounds ? r.active_compounds.split(r.active_compounds.includes(";") ? ";" : ",").length : 0;
+      const extraCompCount = Math.max(0, (r.total_compound_count || 0) - primaryCount);
+      const vehicleParts = [r.vehicle_anupana, r.route, r.administration_timing]
+        .map((v) => cleanText(v).trim())
+        .filter(Boolean);
+
+      return `
+      <article class="card sev-${esc(r.safety_severity)}">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="badge-row">
+              <span class="badge b-trad">${esc(r.tradition)}</span>
+              <span class="badge b-${esc(r.safety_severity)}">${esc(safetyLabel(r.safety_severity))}</span>
+              <span class="badge b-neutral">${esc(r.kingdom)}</span>
+              ${r.shodhana_required ? `<span class="badge b-high">Mandatory Shodhana</span>` : ""}
+              ${(r.organism_tradition_count || 0) >= 2 ? `<button type="button" class="concordance-jump" data-concordance="${esc(r.scientific_name)}">Cross-Cultural (${r.organism_tradition_count} traditions) &rarr;</button>` : ""}
+            </div>
+            <h3 class="card-title">${esc(r.formulation_name)}</h3>
+            <div class="card-sub">
+              <button type="button" class="link-btn" data-organism="${esc(r.organism_id)}"><em>${esc(r.scientific_name)}</em></button>
+              ${r.vernacular_names ? ` &middot; ${esc(r.vernacular_names)}` : ""}
+            </div>
+          </div>
+          <span class="badge b-neutral">${esc(evidenceLabel(r.evidence_tier))}</span>
+        </div>
+
+        ${dgRibbon}
+
+        <div class="chip-row">
+          ${parseCompoundChips(r.active_compounds)}
+          ${extraCompCount > 0 ? `<button type="button" class="comp-chip" data-organism="${esc(r.organism_id)}">+ ${extraCompCount} additional natural products</button>` : ""}
+        </div>
+
+        <div class="two-col-body">
+          <div class="detail-stack">
+            <div class="detail-item">
+              <span class="lbl">Traditional Indication</span>
+              <span class="val">${orFallback(r.traditional_indication)}</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Modern Clinical Mapping</span>
+              <span class="val">${orFallback(r.modern_symptom_mapping)}</span>
+            </div>
+          </div>
+          <div class="detail-stack">
+            <div class="detail-item">
+              <span class="lbl">Part Used and Preparation</span>
+              <span class="val">${esc(r.part_used)}: ${esc(r.preparation_method)}</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Processing and Shodhana Rule</span>
+              <span class="val">${orFallback(r.processing_required, "Standard classical preparation")}</span>
+            </div>
+            <div class="detail-item">
+              <span class="lbl">Anupana Vehicle, Route, and Timing</span>
+              <span class="val">${vehicleParts.length ? esc(vehicleParts.join(" | ")) : "Not specified"}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-box ${alertClass}">
+          <strong>Safety and Contraindications:</strong> ${orFallback(r.toxicity_and_contraindications)}
+        </div>
+
+        <div class="card-foot">
+          <span>Source: ${esc(r.source_title)}${r.conservation_status ? ` | Conservation: ${esc(r.conservation_status)}` : ""}</span>
+          <button type="button" class="link-btn" data-organism="${esc(r.organism_id)}">Open Organism Monograph &rarr;</button>
+        </div>
+      </article>`;
+    })
+    .join("");
+}
+
+/* ==================== TAB 2: AYURVEDA DRAVYAGUNA ==================== */
+function updateAyurResetVisibility() {
+  const q = document.getElementById("ayurQ").value.trim();
+  const dosha = document.getElementById("ayurDosha").value;
+  const shodhana = document.getElementById("ayurShodhana").checked;
+  const active = Boolean(q || state.selectedAyurClass !== "all" || state.selectedAyurVirya !== "all" || dosha !== "all" || shodhana);
+  document.getElementById("ayurResetBtn").classList.toggle("hidden", !active);
+}
+
+async function loadAyurveda() {
+  updateAyurResetVisibility();
+  const params = new URLSearchParams({
+    q: document.getElementById("ayurQ").value,
+    therapeutic_class: state.selectedAyurClass,
+    virya: state.selectedAyurVirya,
+    dosha: document.getElementById("ayurDosha").value,
+    shodhana_only: document.getElementById("ayurShodhana").checked ? "true" : "false",
+  });
+  const data = await (await fetch(`/api/ayurveda?${params}`)).json();
+  document.getElementById("ayurMeta").textContent = `Showing ${data.count} Ayurveda Dravyaguna monograph${data.count === 1 ? "" : "s"}`;
+  const el = document.getElementById("ayurResults");
+
+  if (!data.results.length) {
+    el.innerHTML = `<div class="empty-state">No Ayurveda Dravyaguna monographs matched your active filters.</div>`;
+    return;
+  }
+
+  el.innerHTML = data.results
+    .map(
+      (d) => `
+      <article class="card sev-${esc(d.shodhana_required ? "critical_toxic_raw" : d.max_safety_severity)}">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="badge-row">
+              <span class="badge b-trad">${esc(d.therapeutic_class || "Dravyaguna")}</span>
+              ${d.shodhana_required ? `<span class="badge b-critical_toxic_raw">Mandatory Shodhana</span>` : `<span class="badge b-${esc(d.max_safety_severity)}">${esc(safetyLabel(d.max_safety_severity))}</span>`}
+            </div>
+            <h3 class="card-title">
+              <button type="button" class="link-btn" data-organism="${esc(d.organism_id)}">${esc(d.sanskrit_name)}</button>
+            </h3>
+            <div class="card-sub"><em>${esc(d.scientific_name)}</em> &middot; ${esc(d.family || d.kingdom)}</div>
+          </div>
+          ${d.virya ? `<span class="badge ${viryaBadgeClass(d.virya)}">${esc(d.virya)}</span>` : ""}
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item"><span class="lbl">Rasa (Taste)</span><span class="val">${orFallback(d.rasa)}</span></div>
+          <div class="detail-item"><span class="lbl">Guna (Qualities)</span><span class="val">${orFallback(d.guna)}</span></div>
+          <div class="detail-item"><span class="lbl">Vipaka (Post-Digestive)</span><span class="val">${orFallback(d.vipaka)}</span></div>
+          <div class="detail-item"><span class="lbl">Dosha Action</span><span class="val">${orFallback(d.dosha_karma)}</span></div>
+        </div>
+
+        <div class="chip-row">
+          ${(d.primary_compounds || "")
+            .split((d.primary_compounds || "").includes(";") ? ";" : ",")
+            .map((c) => c.trim())
+            .filter(Boolean)
+            .map((c) => `<button type="button" class="comp-chip" data-compound="${esc(c)}">${esc(c)}</button>`)
+            .join("")}
+        </div>
+
+        <div class="card-foot">
+          <span>${esc(d.api_reference || d.source_title)}</span>
+          <button type="button" class="link-btn" data-organism="${esc(d.organism_id)}">${d.formulation_count} formulation${d.formulation_count === 1 ? "" : "s"} &middot; ${d.total_compound_count} molecules &rarr;</button>
+        </div>
+      </article>`
+    )
+    .join("");
+}
+
+/* ==================== TAB 3: CROSS-CULTURAL CONCORDANCE ==================== */
+async function loadConcordance() {
+  const qVal = document.getElementById("ccQ").value;
+  const params = new URLSearchParams({
+    q: qVal,
+    min_traditions: document.getElementById("ccMinTrad").value,
+  });
+  const data = await (await fetch(`/api/cross-cultural?${params}`)).json();
+  document.getElementById("ccMeta").textContent = `Showing ${data.count} species cross-referenced across multiple medical traditions`;
+  const el = document.getElementById("ccResults");
+
+  if (!data.results.length) {
+    el.innerHTML = `<div class="empty-state">No multi-tradition species matched that translation or therapeutic function.</div>`;
+    return;
+  }
+
+  el.innerHTML = data.results
+    .map(
+      (item) => `
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="badge-row">
+              <span class="badge b-trad">${item.tradition_count} Medical Traditions</span>
+              <span class="badge b-neutral">${esc(item.family || item.kingdom)}</span>
+            </div>
+            <h3 class="card-title">
+              <button type="button" class="link-btn" data-organism="${esc(item.organism_id)}"><em>${esc(item.scientific_name)}</em></button>
+            </h3>
+            <div class="card-sub">${esc(item.description || "")}</div>
+          </div>
+          <button type="button" class="btn-ghost" data-organism="${esc(item.organism_id)}">Full Monograph</button>
+        </div>
+
+        <div class="cc-translations">
+          ${(item.vernacular_translations || [])
+            .map(
+              (v) => `<span class="cc-trans-pill"><strong>${esc(v.vernacular_name)}</strong>${v.transliteration && v.transliteration !== v.vernacular_name ? ` (${esc(v.transliteration)})` : ""} <span class="cc-lang">${esc(v.language)} &middot; ${esc(v.tradition)}</span></span>`
+            )
+            .join("")}
+        </div>
+
+        <div class="cc-uses-grid">
+          ${(item.tradition_uses || [])
+            .map(
+              (u) => `
+            <div class="cc-use-box">
+              <div class="badge-row">
+                <span class="badge b-trad">${esc(u.tradition)}</span>
+                <span class="badge b-${esc(u.safety_severity)}">${esc(safetyLabel(u.safety_severity))}</span>
+              </div>
+              <h4>${esc(u.formulation_name)}</h4>
+              <div class="cc-use-meta"><strong>Part Used and Route:</strong> ${esc(u.part_used)} (${esc(u.route)})</div>
+              <div class="cc-use-meta"><strong>Traditional Function:</strong> ${esc(u.traditional_indication)}</div>
+              <div class="cc-use-meta"><strong>Modern Clinical Mapping:</strong> ${orFallback(u.modern_symptom_mapping)}</div>
+              <div class="cc-use-meta"><strong>Evidence Tier:</strong> ${esc(evidenceLabel(u.evidence_tier))}</div>
+            </div>`
+            )
+            .join("")}
+        </div>
+
+        <div class="card-foot">
+          <div class="chip-row" style="margin:0;">
+            ${(item.primary_compounds || [])
+              .map(
+                (c) => `<button type="button" class="comp-chip" data-compound="${esc(c.inchikey)}">${esc(c.preferred_name)}${c.target_count ? ` (${c.target_count} target${c.target_count === 1 ? "" : "s"})` : ""}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </article>`
+    )
+    .join("");
+}
+
+/* ==================== TAB 4: CROSS-TRADITION MOLECULES ==================== */
+async function loadCross() {
+  const params = new URLSearchParams({
+    q: document.getElementById("crossQ").value,
+    min_traditions: document.getElementById("crossMinTrad").value,
+    primary_only: document.getElementById("crossPrimaryOnly").checked ? "true" : "false",
+  });
+  const data = await (await fetch(`/api/cross-tradition?${params}`)).json();
+  document.getElementById("crossMeta").textContent = `Showing ${data.count} canonical molecule${data.count === 1 ? "" : "s"} shared across medical traditions`;
+  const el = document.getElementById("crossResults");
+
+  if (!data.results.length) {
+    el.innerHTML = `<div class="empty-state">No cross-tradition molecules matched your search criteria.</div>`;
+    return;
+  }
+
+  el.innerHTML = data.results
+    .map(
+      (r) => `
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="badge-row">
+              <span class="badge b-trad">${r.tradition_count} Medical Traditions</span>
+              ${r.max_clinical_phase ? `<span class="badge b-low">Clinical Phase ${r.max_clinical_phase}</span>` : ""}
+              ${r.target_count ? `<span class="badge b-neutral">${r.target_count} Protein Target${r.target_count === 1 ? "" : "s"}</span>` : ""}
+            </div>
+            <h3 class="card-title">
+              <button type="button" class="link-btn" data-compound="${esc(r.inchikey)}">${esc(r.compound_name)}</button>
+            </h3>
+            <div class="card-sub"><code>${esc(r.inchikey)}</code>${r.chembl_id ? ` &middot; ${esc(r.chembl_id)}` : ""}</div>
+          </div>
+        </div>
+
+        <div class="detail-stack">
+          <div class="detail-item"><span class="lbl">Medical Traditions</span><span class="val">${esc(r.traditions)}</span></div>
+          <div class="detail-item"><span class="lbl">Source Organisms (${r.organism_count})</span><span class="val"><em>${esc(r.organisms)}</em></span></div>
+        </div>
+
+        <div class="card-foot">
+          <span>${esc(r.chemical_class || "Natural Product")}${r.molecular_formula ? ` &middot; ${esc(r.molecular_formula)}` : ""}</span>
+          <button type="button" class="link-btn" data-compound="${esc(r.inchikey)}">Inspect Dossier &rarr;</button>
+        </div>
+      </article>`
+    )
+    .join("");
+}
+
+/* ==================== TAB 5: TARGET REPURPOSING ==================== */
+async function loadRepurposing() {
+  const scoreVal = document.getElementById("repScore").value;
+  document.getElementById("repScoreVal").textContent = Number(scoreVal).toFixed(2);
+  const params = new URLSearchParams({
+    q: document.getElementById("repQ").value,
+    min_score: scoreVal,
+    primary_only: document.getElementById("repPrimaryOnly").checked ? "true" : "false",
+  });
+  const data = await (await fetch(`/api/repurposing?${params}`)).json();
+  document.getElementById("repMeta").textContent = `Showing ${data.count} target-validated repurposing pathway${data.count === 1 ? "" : "s"}`;
+  const el = document.getElementById("repResults");
+
+  if (!data.results.length) {
+    el.innerHTML = `<div class="empty-state">No repurposing pathways matched your score threshold or filter terms.</div>`;
+    return;
+  }
+
+  el.innerHTML = data.results
+    .map((r) => {
+      const score = Number(r.association_score || 0);
+      const pct = Math.max(4, Math.min(100, Math.round(score * 100)));
+      return `
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="pathway">
+              <button type="button" class="comp-chip" data-organism="${esc(r.organism_id)}"><em>${esc(r.organism)}</em></button>
+              <span class="pathway-arrow">&rarr;</span>
+              <button type="button" class="comp-chip" data-compound="${esc(r.inchikey)}">${esc(r.active_compound)}</button>
+              <span class="pathway-arrow">&rarr;</span>
+              <span class="pathway-node pathway-gene">${esc(r.gene_symbol || r.target_id)}</span>
+              <span class="pathway-arrow">&rarr;</span>
+              <span class="pathway-node">${esc(r.disease_name)}</span>
+            </div>
+            <div class="badge-row">
+              ${r.therapeutic_area ? `<span class="badge b-neutral">${esc(r.therapeutic_area)}</span>` : ""}
+              <span class="badge b-trad">${esc(r.action_type || "Modulator")}</span>
+            </div>
+          </div>
+
+          <div class="score-meter" title="Open Targets Association Score">
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+            <span class="score-num">${score.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="two-col-body">
+          <div class="detail-stack">
+            <div class="detail-item"><span class="lbl">Medical Traditions</span><span class="val">${orFallback(r.traditions)}</span></div>
+            <div class="detail-item"><span class="lbl">Mechanism of Action</span><span class="val">${esc(r.mechanism_of_action || r.target_name)}${r.potency_nm ? ` (${r.potency_nm} nanomolar)` : ""}</span></div>
+          </div>
+          <div class="detail-stack">
+            <div class="detail-item"><span class="lbl">Repurposing Rationale</span><span class="val">${orFallback(r.repurposing_rationale)}</span></div>
+            ${r.cyp_interactions ? `<div class="detail-item"><span class="lbl">Cytochrome P450 and Drug Interactions</span><span class="val">${esc(r.cyp_interactions)}</span></div>` : ""}
+          </div>
+        </div>
+
+        <div class="card-foot">
+          <span>Protein Target: ${esc(r.target_name)} (${esc(r.target_id)})</span>
+          <span>Evidence Source: ${esc(r.evidence_source)}</span>
+        </div>
+      </article>`;
+    })
+    .join("");
+}
+
+/* ==================== TAB 6: QUERY AND DATABASE SANDBOX ==================== */
+function renderRowsTable(rows) {
+  if (!rows || !rows.length) {
+    return `<div class="empty-state">Zero rows returned.</div>`;
+  }
+  const cols = Object.keys(rows[0]).slice(0, 7);
+  const head = cols.map((c) => `<th>${esc(c.replace(/_/g, " "))}</th>`).join("");
+  const body = rows
+    .slice(0, 40)
+    .map(
+      (r) =>
+        `<tr>${cols
+          .map((c) => {
+            const v = r[c];
+            const txt = v === null || v === undefined || String(v).trim() === "" ? "Not listed" : cleanText(v);
+            return `<td>${esc(txt.length > 150 ? `${txt.slice(0, 150)}...` : txt)}</td>`;
+          })
+          .join("")}</tr>`
+    )
+    .join("");
+  return `<div class="table-shell"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function renderStreamMarkdown(rawText, isStreaming) {
+  let html = esc(rawText);
+  html = html.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+  return isStreaming ? `${html}<span class="typing-cursor" aria-hidden="true"></span>` : html;
+}
+
+async function runAsk() {
+  const question = document.getElementById("askQ").value.trim();
+  if (!question) return;
+
+  if (state.askAbortController) {
+    state.askAbortController.abort();
+  }
+  const controller = new AbortController();
+  state.askAbortController = controller;
+
+  const btn = document.getElementById("askBtn");
+  const out = document.getElementById("askOutput");
+  btn.disabled = true;
+  btn.textContent = "Generating...";
+
+  out.innerHTML = `
+    <div class="answer-card">
+      <div id="askStreamStatus" class="stream-status">
+        <span class="stream-pulse" aria-hidden="true"></span>
+        <span id="askStatusText">Connecting to knowledge graph...</span>
+      </div>
+      <div id="askBadges" class="badge-row" style="margin-bottom:8px;"></div>
+      <div id="askStreamAnswer" class="stream-answer"><span class="typing-cursor" aria-hidden="true"></span></div>
+      <div id="askSqlWrap"></div>
+    </div>
+    <div id="askRowsWrap"></div>
+  `;
+
+  const statusWrap = document.getElementById("askStreamStatus");
+  const statusText = document.getElementById("askStatusText");
+  const badgesEl = document.getElementById("askBadges");
+  const answerEl = document.getElementById("askStreamAnswer");
+  const sqlWrap = document.getElementById("askSqlWrap");
+  const rowsWrap = document.getElementById("askRowsWrap");
+
+  let accumulatedText = "";
+
+  try {
+    const resp = await fetch("/api/ask/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+      signal: controller.signal,
+    });
+    if (!resp.ok || !resp.body) {
+      throw new Error(`Request failed with status ${resp.status}`);
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    const handleEvent = (ev) => {
+      if (ev.type === "status") {
+        statusWrap.classList.remove("hidden");
+        statusText.textContent = cleanText(ev.message || "Processing query...");
+      } else if (ev.type === "meta") {
+        const modelBadge = ev.model ? `<span class="badge b-neutral">${esc(ev.model)}</span>` : "";
+        const fallbackBadge = ev.llm_fallback_reason
+          ? `<span class="badge b-moderate" title="${esc(ev.llm_fallback_reason)}">Deterministic Fallback</span>`
+          : "";
+        badgesEl.innerHTML = `
+          <span class="badge b-trad">${esc(modeLabel(ev.mode))}</span>
+          ${modelBadge}
+          <span class="badge b-neutral">${ev.row_count} row${ev.row_count === 1 ? "" : "s"} returned</span>
+          ${fallbackBadge}
+        `;
+        if (ev.llm_fallback_reason) {
+          sqlWrap.innerHTML = `<div class="alert-box" style="margin-top:10px;"><strong>Fallback Reason:</strong> ${esc(ev.llm_fallback_reason)}</div>`;
+        } else {
+          sqlWrap.innerHTML = "";
+        }
+        if (ev.executed_sql) {
+          sqlWrap.innerHTML += `
+            <details class="sql-details">
+              <summary>Inspect Executed Read-Only Database Query</summary>
+              <pre>${esc(ev.executed_sql)}</pre>
+            </details>
+          `;
+        }
+        rowsWrap.innerHTML = renderRowsTable(ev.rows);
+      } else if (ev.type === "delta") {
+        accumulatedText += cleanText(ev.content || "");
+        answerEl.innerHTML = renderStreamMarkdown(accumulatedText, true);
+      } else if (ev.type === "done") {
+        statusWrap.classList.add("hidden");
+        answerEl.innerHTML = renderStreamMarkdown(accumulatedText, false);
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop() || "";
+      for (const frame of frames) {
+        const lines = frame.split("\n");
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            handleEvent(JSON.parse(payload));
+          } catch (_) {
+            // Ignore malformed partial frame
+          }
+        }
+      }
+    }
+
+    statusWrap.classList.add("hidden");
+    answerEl.innerHTML = renderStreamMarkdown(accumulatedText, false);
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    statusWrap.classList.add("hidden");
+    answerEl.innerHTML = `<div class="alert-box danger">${esc(err.message || "Streaming query failed.")}</div>`;
+  } finally {
+    if (state.askAbortController === controller) {
+      state.askAbortController = null;
+      btn.disabled = false;
+      btn.textContent = "Run Query";
+    }
+  }
+}
+
+async function runSQL() {
+  const sql = document.getElementById("sqlInput").value.trim();
+  if (!sql) return;
+  const status = document.getElementById("sqlStatus");
+  const out = document.getElementById("sqlOutput");
+  status.textContent = "Executing read-only query...";
+  const resp = await fetch("/api/sql", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sql }),
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    status.textContent = "Blocked or Error";
+    out.innerHTML = `<div class="alert-box danger">${esc(data.detail || "Query execution error")}</div>`;
+    return;
+  }
+  status.textContent = `${data.count} row${data.count === 1 ? "" : "s"} returned`;
+  out.innerHTML = renderRowsTable(data.rows);
+}
+
+/* ==================== SLIDE-OVER DOSSIER DRAWER ==================== */
+function renderDrawer(kicker, title, html) {
+  document.getElementById("drawerKicker").textContent = cleanText(kicker);
+  document.getElementById("drawerTitle").textContent = cleanText(title);
+  document.getElementById("drawerBody").innerHTML = html;
+  document.getElementById("drawerBackBtn").classList.toggle("hidden", state.drawerHistory.length === 0);
+  document.getElementById("drawerBackdrop").classList.remove("hidden");
+  document.getElementById("dossierDrawer").classList.remove("hidden");
+}
+
+function closeDrawer() {
+  state.drawerHistory = [];
+  state.currentDrawerEntry = null;
+  document.getElementById("drawerBackdrop").classList.add("hidden");
+  document.getElementById("dossierDrawer").classList.add("hidden");
+}
+
+async function openCompoundDossier(identifier, pushHistory = true) {
+  if (pushHistory && state.currentDrawerEntry) {
+    state.drawerHistory.push(state.currentDrawerEntry);
+  }
+  state.currentDrawerEntry = { type: "compound", id: identifier };
+  renderDrawer("Compound Provenance Dossier", identifier, `<p class="muted">Loading provenance dossier...</p>`);
+
+  const resp = await fetch(`/api/compound/${encodeURIComponent(identifier)}`);
+  if (!resp.ok) {
+    renderDrawer("Compound Provenance Dossier", identifier, `<div class="empty-state">Compound not found.</div>`);
+    return;
+  }
+  const d = await resp.json();
+  const c = d.compound;
+  const links = [];
+  if (c.pubchem_cid) {
+    links.push(`<a class="ext-link" href="https://pubchem.ncbi.nlm.nih.gov/compound/${esc(c.pubchem_cid)}" target="_blank" rel="noopener">PubChem Compound ${esc(c.pubchem_cid)} &#8599;</a>`);
+  }
+  if (c.chembl_id) {
+    links.push(`<a class="ext-link" href="https://www.ebi.ac.uk/chembl/compound_report_card/${esc(c.chembl_id)}/" target="_blank" rel="noopener">ChEMBL ${esc(c.chembl_id)} &#8599;</a>`);
+  }
+
+  const targetsHtml = (d.targets_and_repurposing || []).length
+    ? `<div class="card-stack">
+        ${d.targets_and_repurposing
+          .map(
+            (t) => `
+          <div class="drawer-mini-card">
+            <div class="badge-row" style="margin-bottom:5px;">
+              <span class="badge b-trad">${esc(t.gene_symbol || t.target_id)}</span>
+              <span class="badge b-neutral">${esc(t.action_type || "Modulator")}</span>
+              ${t.association_score !== null && t.association_score !== undefined ? `<span class="badge b-low">Score ${Number(t.association_score).toFixed(2)}</span>` : ""}
+            </div>
+            <div style="font-size:0.86rem; font-weight:650;">${esc(t.target_name)}</div>
+            <div class="card-sub">Disease Association: ${orFallback(t.disease_name, "No mapped disease record")}</div>
+          </div>`
+          )
+          .join("")}
+      </div>`
+    : `<p class="muted">No protein targets recorded for this molecule.</p>`;
+
+  const html = `
+    <div class="drawer-section">
+      <div class="badge-row">
+        ${c.chemical_class ? `<span class="badge b-trad">${esc(c.chemical_class)}</span>` : ""}
+        <span class="badge b-low">Maximum Clinical Phase ${c.max_clinical_phase ?? 0}</span>
+        ${c.molecular_formula ? `<span class="badge b-neutral">${esc(c.molecular_formula)}</span>` : ""}
+        ${c.molecular_weight ? `<span class="badge b-neutral">${c.molecular_weight} grams per mole</span>` : ""}
+      </div>
+      ${links.length ? `<div class="chip-row">${links.join("")}</div>` : ""}
+    </div>
+
+    <div class="drawer-section">
+      <h4>Standard International Chemical Identifier Key and Structure</h4>
+      <div class="copy-row">
+        <code>${esc(c.inchikey)}</code>
+        <button type="button" class="copy-btn" data-copy="${esc(c.inchikey)}">Copy</button>
+      </div>
+      <div class="copy-row">
+        <code>${esc(c.canonical_smiles)}</code>
+        <button type="button" class="copy-btn" data-copy="${esc(c.canonical_smiles)}">Copy</button>
+      </div>
+    </div>
+
+    ${c.bioavailability_notes || c.cyp_interactions ? `
+    <div class="drawer-section">
+      <h4>Pharmacokinetics and Drug Interactions</h4>
+      ${c.bioavailability_notes ? `<p style="font-size:0.86rem;margin:0 0 8px;"><strong>Bioavailability:</strong> ${esc(c.bioavailability_notes)}</p>` : ""}
+      ${c.cyp_interactions ? `<div class="alert-box"><strong>Cytochrome P450 and Drug Interactions:</strong> ${esc(c.cyp_interactions)}</div>` : ""}
+    </div>` : ""}
+
+    <div class="drawer-section">
+      <h4>Source Organisms (${d.organisms.length})</h4>
+      <div class="card-stack">
+        ${d.organisms
+          .map(
+            (o) => `
+          <div class="drawer-mini-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="link-btn" data-organism="${esc(o.organism_id)}"><em>${esc(o.scientific_name)}</em>${o.sanskrit_name ? ` (${esc(o.sanskrit_name)})` : ""}</button>
+              <span class="badge ${o.is_primary_active ? "b-trad" : "b-neutral"}">${o.is_primary_active ? "Primary Active" : "Natural Product Occurrence"}</span>
+            </div>
+            <div class="card-sub">${esc(o.traditions || o.kingdom)} &middot; Part Used: ${esc(o.part_used)}${o.concentration_notes ? ` &middot; ${esc(o.concentration_notes)}` : ""}</div>
+          </div>`
+          )
+          .join("") || `<p class="muted">No organisms linked.</p>`}
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h4>Protein Targets and Repurposing Associations (${d.targets_and_repurposing.length})</h4>
+      ${targetsHtml}
+    </div>
+  `;
+  renderDrawer("Compound Provenance Dossier", c.preferred_name, html);
+}
+
+async function openOrganismDossier(identifier, pushHistory = true) {
+  if (pushHistory && state.currentDrawerEntry) {
+    state.drawerHistory.push(state.currentDrawerEntry);
+  }
+  state.currentDrawerEntry = { type: "organism", id: identifier };
+  renderDrawer("Organism Monograph", identifier, `<p class="muted">Loading organism monograph...</p>`);
+
+  const resp = await fetch(`/api/organism/${encodeURIComponent(identifier)}`);
+  if (!resp.ok) {
+    renderDrawer("Organism Monograph", identifier, `<div class="empty-state">Organism not found.</div>`);
+    return;
+  }
+  const d = await resp.json();
+  const o = d.organism;
+  const dg = d.ayurveda_dravyaguna;
+
+  const html = `
+    <div class="drawer-section">
+      <div class="badge-row">
+        <span class="badge b-trad">${esc(o.kingdom)}</span>
+        ${o.family ? `<span class="badge b-neutral">${esc(o.family)}</span>` : ""}
+        ${o.conservation_status ? `<span class="badge b-neutral">${esc(o.conservation_status)}</span>` : ""}
+        ${dg && dg.shodhana_required ? `<span class="badge b-critical_toxic_raw">Mandatory Shodhana</span>` : ""}
+      </div>
+      <p style="font-size:0.88rem;margin:9px 0 0;color:var(--text-secondary);">${esc(o.description || "")}</p>
+      ${o.native_regions && o.native_regions.length ? `<p class="card-sub" style="margin-top:6px;">Native Regions: ${esc(o.native_regions.join(", "))}</p>` : ""}
+    </div>
+
+    ${dg ? `
+    <div class="drawer-section">
+      <h4>Ayurveda Dravyaguna Profile (${esc(dg.sanskrit_name)})</h4>
+      <div class="detail-grid">
+        <div class="detail-item"><span class="lbl">Rasa (Taste)</span><span class="val">${orFallback(dg.rasa)}</span></div>
+        <div class="detail-item"><span class="lbl">Guna (Qualities)</span><span class="val">${orFallback(dg.guna)}</span></div>
+        <div class="detail-item"><span class="lbl">Virya (Potency)</span><span class="val">${orFallback(dg.virya)}</span></div>
+        <div class="detail-item"><span class="lbl">Vipaka (Post-Digestive)</span><span class="val">${orFallback(dg.vipaka)}</span></div>
+        <div class="detail-item"><span class="lbl">Dosha Action</span><span class="val">${orFallback(dg.dosha_karma)}</span></div>
+        <div class="detail-item"><span class="lbl">Therapeutic Class and Reference</span><span class="val">${orFallback(dg.therapeutic_class)} (${orFallback(dg.api_reference)})</span></div>
+      </div>
+    </div>` : ""}
+
+    <div class="drawer-section">
+      <h4>Multilingual Vernacular Names (${d.vernacular_names.length})</h4>
+      <div class="chip-row">
+        ${d.vernacular_names
+          .map((v) => `<span class="cc-trans-pill"><strong>${esc(v.vernacular_name)}</strong> <span class="cc-lang">${esc(v.language)} &middot; ${esc(v.tradition)}</span></span>`)
+          .join("") || `<p class="muted">None recorded.</p>`}
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h4>Classical Formulations (${d.formulations.length})</h4>
+      <div class="card-stack">
+        ${d.formulations
+          .map(
+            (f) => `
+          <div class="drawer-mini-card">
+            <div class="badge-row" style="margin-bottom:5px;">
+              <span class="badge b-trad">${esc(f.tradition)}</span>
+              <span class="badge b-${esc(f.safety_severity)}">${esc(safetyLabel(f.safety_severity))}</span>
+            </div>
+            <strong style="font-size:0.9rem;">${esc(f.name)}</strong>
+            <div class="card-sub" style="margin-top:4px;"><strong>Preparation:</strong> ${esc(f.preparation_method)}</div>
+            <div class="card-sub"><strong>Anupana Vehicle:</strong> ${orFallback(f.vehicle_anupana)}</div>
+            <div class="card-sub"><strong>Traditional Indication:</strong> ${esc(f.traditional_indication)}</div>
+          </div>`
+          )
+          .join("") || `<p class="muted">No formulations recorded.</p>`}
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h4>Natural Products and Phytochemicals (${d.compounds.length} shown)</h4>
+      <div class="chip-row">
+        ${d.compounds
+          .map(
+            (c) => `<button type="button" class="comp-chip" data-compound="${esc(c.inchikey)}">${esc(c.preferred_name)}${c.is_primary_active ? " (Primary)" : ""}${c.target_count ? ` &middot; ${c.target_count} target${c.target_count === 1 ? "" : "s"}` : ""}</button>`
+          )
+          .join("") || `<p class="muted">No compounds linked.</p>`}
+      </div>
+    </div>
+  `;
+  const heading = dg ? `${dg.sanskrit_name} (${o.scientific_name})` : o.scientific_name;
+  renderDrawer("Organism Monograph", heading, html);
+}
+
+/* ==================== TAB SWITCHING AND EVENTS ==================== */
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  const meta = VIEW_METADATA[tabId] || VIEW_METADATA.remedies;
+  document.getElementById("viewTitle").textContent = meta.title;
+  document.getElementById("viewSubtitle").textContent = meta.subtitle;
+
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    const active = btn.dataset.tab === tabId;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll(".panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `panel-${tabId}`);
+  });
+
+  if (!state.loadedTabs.has(tabId)) {
+    state.loadedTabs.add(tabId);
+    if (tabId === "remedies") loadRemedies();
+    if (tabId === "ayurveda") loadAyurveda();
+    if (tabId === "concordance") loadConcordance();
+    if (tabId === "cross") loadCross();
+    if (tabId === "repurposing") loadRepurposing();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
+  loadStats();
+  switchTab("remedies");
+
+  // Sidebar navigation and coverage stat shortcuts
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
+  });
+
+  // Formulations filters
+  document.getElementById("remedyQ").addEventListener("input", debounce(loadRemedies));
+  document.getElementById("remedyClearQ").addEventListener("click", () => {
+    document.getElementById("remedyQ").value = "";
+    loadRemedies();
+  });
+  document.getElementById("remedyResetBtn").addEventListener("click", () => {
+    document.getElementById("remedyQ").value = "";
+    state.selectedTradition = "all";
+    state.selectedKingdom = "all";
+    document.getElementById("safetySelect").value = "all";
+    document.getElementById("shodhanaToggle").checked = false;
+    document.querySelectorAll("#traditionPills .filter-pill").forEach((b) =>
+      b.classList.toggle("active", b.dataset.tradition === "all")
+    );
+    document.querySelectorAll("#kingdomPills .seg-btn").forEach((b) =>
+      b.classList.toggle("active", b.dataset.kingdom === "all")
+    );
+    loadRemedies();
+  });
+
+  document.getElementById("traditionPills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tradition]");
+    if (!btn) return;
+    state.selectedTradition = btn.dataset.tradition;
+    document.querySelectorAll("#traditionPills .filter-pill").forEach((b) =>
+      b.classList.toggle("active", b === btn)
+    );
+    loadRemedies();
+  });
+
+  document.getElementById("kingdomPills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-kingdom]");
+    if (!btn) return;
+    state.selectedKingdom = btn.dataset.kingdom;
+    document.querySelectorAll("#kingdomPills .seg-btn").forEach((b) =>
+      b.classList.toggle("active", b === btn)
+    );
+    loadRemedies();
+  });
+
+  document.getElementById("safetySelect").addEventListener("change", loadRemedies);
+  document.getElementById("shodhanaToggle").addEventListener("change", loadRemedies);
+
+  // Ayurveda Dravyaguna filters
+  document.getElementById("ayurQ").addEventListener("input", debounce(loadAyurveda));
+  document.getElementById("ayurDosha").addEventListener("change", loadAyurveda);
+  document.getElementById("ayurShodhana").addEventListener("change", loadAyurveda);
+  document.getElementById("ayurClassPills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-class]");
+    if (!btn) return;
+    state.selectedAyurClass = btn.dataset.class;
+    document.querySelectorAll("#ayurClassPills .filter-pill").forEach((b) =>
+      b.classList.toggle("active", b === btn)
+    );
+    loadAyurveda();
+  });
+  document.getElementById("ayurViryaPills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-virya]");
+    if (!btn) return;
+    state.selectedAyurVirya = btn.dataset.virya;
+    document.querySelectorAll("#ayurViryaPills .seg-btn").forEach((b) =>
+      b.classList.toggle("active", b === btn)
+    );
+    loadAyurveda();
+  });
+  document.getElementById("ayurResetBtn").addEventListener("click", () => {
+    document.getElementById("ayurQ").value = "";
+    state.selectedAyurClass = "all";
+    state.selectedAyurVirya = "all";
+    document.getElementById("ayurDosha").value = "all";
+    document.getElementById("ayurShodhana").checked = false;
+    document.querySelectorAll("#ayurClassPills .filter-pill").forEach((b) =>
+      b.classList.toggle("active", b.dataset.class === "all")
+    );
+    document.querySelectorAll("#ayurViryaPills .seg-btn").forEach((b) =>
+      b.classList.toggle("active", b.dataset.virya === "all")
+    );
+    loadAyurveda();
+  });
+
+  // Cross-Cultural Concordance filters
+  document.getElementById("ccQ").addEventListener("input", debounce(() => {
+    const cur = document.getElementById("ccQ").value.trim().toLowerCase();
+    document.querySelectorAll("#ccQuickPills .filter-pill").forEach((b) =>
+      b.classList.toggle("active", b.dataset.ccQ.toLowerCase() === cur)
+    );
+    loadConcordance();
+  }));
+  document.getElementById("ccMinTrad").addEventListener("change", loadConcordance);
+  document.getElementById("ccQuickPills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cc-q]");
+    if (!btn) return;
+    document.getElementById("ccQ").value = btn.dataset.ccQ;
+    document.querySelectorAll("#ccQuickPills .filter-pill").forEach((b) =>
+      b.classList.toggle("active", b === btn)
+    );
+    loadConcordance();
+  });
+
+  // Cross-tradition molecules filters
+  document.getElementById("crossQ").addEventListener("input", debounce(loadCross));
+  document.getElementById("crossMinTrad").addEventListener("change", loadCross);
+  document.getElementById("crossPrimaryOnly").addEventListener("change", loadCross);
+
+  // Repurposing filters
+  document.getElementById("repQ").addEventListener("input", debounce(loadRepurposing));
+  document.getElementById("repScore").addEventListener("input", debounce(loadRepurposing, 120));
+  document.getElementById("repPrimaryOnly").addEventListener("change", loadRepurposing);
+
+  // Query and Database Sandbox
+  document.getElementById("askBtn").addEventListener("click", runAsk);
+  document.getElementById("askQ").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") runAsk();
+  });
+  document.getElementById("sqlBtn").addEventListener("click", runSQL);
+  document.getElementById("sqlInput").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runSQL();
+  });
+  document.querySelectorAll("#askSamples .filter-pill").forEach((b) =>
+    b.addEventListener("click", () => {
+      document.getElementById("askQ").value = b.dataset.q;
+      runAsk();
+    })
+  );
+  document.querySelectorAll("#sqlSamples .filter-pill").forEach((b) =>
+    b.addEventListener("click", () => {
+      document.getElementById("sqlInput").value = b.dataset.sql;
+      runSQL();
+    })
+  );
+
+  // Drawer interactions
+  document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+  document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+  document.getElementById("drawerBackBtn").addEventListener("click", () => {
+    const prev = state.drawerHistory.pop();
+    if (!prev) return;
+    if (prev.type === "compound") openCompoundDossier(prev.id, false);
+    if (prev.type === "organism") openOrganismDossier(prev.id, false);
+  });
+
+  // Keyboard shortcuts: / focuses active search bar, Escape closes drawer
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeDrawer();
+      return;
+    }
+    if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      const searchIds = {
+        remedies: "remedyQ",
+        ayurveda: "ayurQ",
+        concordance: "ccQ",
+        cross: "crossQ",
+        repurposing: "repQ",
+        lab: "askQ",
+      };
+      const target = document.getElementById(searchIds[state.activeTab]);
+      if (target) {
+        e.preventDefault();
+        target.focus();
+      }
+    }
+  });
+
+  // Delegated clicks for dossier jumps, concordance jumps, and copy buttons
+  document.body.addEventListener("click", (e) => {
+    const copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn) {
+      navigator.clipboard?.writeText(copyBtn.dataset.copy).then(() => {
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = "Copied";
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 1200);
+      });
+      return;
+    }
+    const ccEl = e.target.closest("[data-concordance]");
+    if (ccEl) {
+      document.getElementById("ccQ").value = ccEl.dataset.concordance;
+      document.getElementById("ccMinTrad").value = "2";
+      document.querySelectorAll("#ccQuickPills .filter-pill").forEach((b) => b.classList.remove("active"));
+      state.loadedTabs.add("concordance");
+      switchTab("concordance");
+      loadConcordance();
+      return;
+    }
+    const compEl = e.target.closest("[data-compound]");
+    if (compEl) {
+      openCompoundDossier(compEl.dataset.compound);
+      return;
+    }
+    const orgEl = e.target.closest("[data-organism]");
+    if (orgEl) {
+      openOrganismDossier(orgEl.dataset.organism);
+    }
+  });
+});

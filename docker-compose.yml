@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ethnopharma_postgres
+    environment:
+      POSTGRES_DB: ethnopharma
+      POSTGRES_USER: ethnopharma
+      POSTGRES_PASSWORD: change_me_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/schema_postgres.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+  neo4j:
+    image: neo4j:5.24-community
+    container_name: ethnopharma_neo4j
+    environment:
+      NEO4J_AUTH: neo4j/change_me_local
+      NEO4J_PLUGINS: '["apoc"]'
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+      - ./db/schema_neo4j.cypher:/var/lib/neo4j/import/schema_neo4j.cypher:ro
+
+volumes:
+  pg_data:
+  neo4j_data:

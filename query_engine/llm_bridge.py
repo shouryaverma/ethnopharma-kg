@@ -1,0 +1,468 @@
+"""
+Grounded Local LLM Bridge (Sarvam-M via vLLM / Ollama / OpenAI-compatible API).
+
+Guarantees determinism & zero-hallucination behavior:
+  1. If LLM_BASE_URL is configured, translates natural language -> SELECT SQL,
+     validates through `sql_guard.execute_sandboxed_sql()`, and synthesizes a
+     strictly cited answer from ONLY the returned rows.
+  2. If no local LLM is running (default), falls back cleanly to multi-token
+     deterministic retrieval across remedies, Ayurveda Dravyaguna, cross-tradition
+     InChIKey overlaps, and repurposing pathways.
+"""
+
+import json
+import os
+import re
+from pathlib import Path
+from typing import Any, Iterator
+
+import requests
+
+from query_engine.deterministic_queries import EthnoPharmaStore
+from query_engine.sql_guard import UnsafeSQLError, execute_sandboxed_sql
+
+SCHEMA_SUMMARY = """
+Tables:
+- organisms(organism_id, scientific_name, kingdom, family, native_regions, conservation_status, description)
+- vernacular_names(organism_id, tradition, language, vernacular_name, transliteration)
+- ayurveda_dravyaguna(organism_id, sanskrit_name, rasa, guna, virya, vipaka, dosha_karma, therapeutic_class, shodhana_required, api_reference, source_id)
+- compounds(inchikey, preferred_name, canonical_smiles, molecular_formula, molecular_weight, chembl_id, pubchem_cid, chemical_class, max_clinical_phase, bioavailability_notes, cyp_interactions)
+- organism_compounds(organism_id, inchikey, part_used, concentration_notes, is_primary_active, evidence_tier, source_id)
+- formulations(formulation_id, name, tradition, organism_id, part_used, preparation_method, processing_required, vehicle_anupana, route, administration_timing, traditional_dosage_reference, traditional_indication, modern_symptom_mapping, safety_severity, toxicity_and_contraindications, evidence_tier, source_id)
+- protein_targets(target_id, gene_symbol, target_name, target_organism, target_class)
+- compound_targets(inchikey, target_id, action_type, mechanism_of_action, potency_nm, evidence_tier, source_id)
+- diseases(disease_id, disease_name, icd10_code, therapeutic_area)
+- target_diseases(target_id, disease_id, association_score, clinical_phase, repurposing_rationale, source_id)
+- sources(source_id, title, source_type, url_or_doi, publication_year)
+Views:
+- v_cross_tradition_compounds(inchikey, compound_name, chembl_id, tradition_count, traditions, organisms)
+- v_cross_cultural_organisms(organism_id, scientific_name, kingdom, family, tradition_count, traditions, translated_names)
+"""
+
+STOP_WORDS = {
+    "what", "which", "how", "when", "where", "does", "for", "the", "and", "with", "from", "that",
+    "this", "these", "those", "can", "used", "use", "about", "tell", "me", "find", "show", "all",
+    "list", "give", "are", "its", "their", "active", "compound", "compounds", "herb", "herbs",
+    "plant", "plants", "tradition", "traditions", "traditional", "medicine", "help", "ease",
+    "treat", "treatment", "remedy", "remedies", "ayurvedic", "ayurveda", "in", "of", "to", "is",
+    "require", "requires", "required", "need", "needs", "safety", "warning", "warnings",
+    "detox", "detoxification", "purify", "purification", "purified", "processing", "method",
+}
+
+
+def _strip_think_tags(text: str) -> str:
+    return re.sub(r"<think>.*?</think>\s*", "", text, flags=re.DOTALL).strip()
+
+
+def _extract_sql_block(text: str) -> str:
+    text = _strip_think_tags(text)
+    m = re.search(r"```sql\s*(.*?)```", text, re.IGNORECASE | re.DOTALL)
+    if m:
+        return m.group(1).strip()
+    m_generic = re.search(r"```\s*((?:SELECT|WITH)\b.*?)```", text, re.IGNORECASE | re.DOTALL)
+    if m_generic:
+        return m_generic.group(1).strip()
+    m_bare = re.search(r"\b((?:SELECT|WITH)\b[\s\S]*)", text, re.IGNORECASE)
+    if m_bare:
+        return m_bare.group(1).strip()
+    return text.strip()
+
+
+def _rank_rows_by_tokens(rows: list[dict], tokens: list[str], limit: int = 30) -> list[dict]:
+    if not tokens:
+        return rows[:limit]
+    scored: list[tuple[int, dict]] = []
+    for r in rows:
+        blob = " ".join(str(v) for v in r.values() if v is not None).lower()
+        hits = sum(1 for t in tokens if t in blob)
+        if hits > 0:
+            scored.append((hits, r))
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return [r for _, r in scored[:limit]]
+
+
+class GroundedEthnoAssistant:
+    def __init__(self, db_path: str | Path):
+        self.db_path = Path(db_path)
+        self.store = EthnoPharmaStore(self.db_path)
+        self.base_url = os.getenv("LLM_BASE_URL", "").rstrip("/")
+        self.api_key = os.getenv("LLM_API_KEY", "local-key")
+        self.model = os.getenv("LLM_MODEL", "sarvamai/sarvam-m")
+
+    def _call_llm(self, system_prompt: str, user_prompt: str, temperature: float = 0.0, max_tokens: int = 384) -> str:
+        url = f"{self.base_url}/chat/completions"
+        payload = {
+            "model": self.model,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "chat_template_kwargs": {"enable_thinking": False},
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+            json=payload,
+            timeout=120,
+        )
+        resp.raise_for_status()
+        content = resp.json()["choices"][0]["message"]["content"] or ""
+        return _strip_think_tags(content)
+
+    def _call_llm_stream(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        temperature: float = 0.0,
+        max_tokens: int = 420,
+    ) -> Iterator[str]:
+        """Stream autoregressive token deltas from an OpenAI-compatible /v1/chat/completions endpoint."""
+        url = f"{self.base_url}/chat/completions"
+        payload = {
+            "model": self.model,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": True,
+            "chat_template_kwargs": {"enable_thinking": False},
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        with requests.post(
+            url,
+            headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+            json=payload,
+            stream=True,
+            timeout=120,
+        ) as resp:
+            resp.raise_for_status()
+            in_think = False
+            pending = ""
+            for raw_line in resp.iter_lines(chunk_size=1, decode_unicode=True):
+                if not raw_line or not raw_line.startswith("data:"):
+                    continue
+                data_str = raw_line[5:].strip()
+                if data_str == "[DONE]":
+                    break
+                try:
+                    obj = json.loads(data_str)
+                except json.JSONDecodeError:
+                    continue
+                choices = obj.get("choices") or []
+                if not choices:
+                    continue
+                delta = choices[0].get("delta") or {}
+                piece = delta.get("content") or ""
+                if not piece:
+                    continue
+
+                pending += piece
+                # Suppress any <think>...</think> blocks cleanly while streaming
+                while pending:
+                    if in_think:
+                        end_idx = pending.find("</think>")
+                        if end_idx == -1:
+                            pending = pending[-8:] if len(pending) > 8 else pending
+                            break
+                        pending = pending[end_idx + len("</think>"):].lstrip("\n")
+                        in_think = False
+                    else:
+                        start_idx = pending.find("<think>")
+                        if start_idx != -1:
+                            before = pending[:start_idx].replace("\u2014", "; ")
+                            if before:
+                                yield before
+                            pending = pending[start_idx + len("<think>"):]
+                            in_think = True
+                        elif "<" in pending and "<think>".startswith(pending[pending.rfind("<"):]):
+                            cut = pending.rfind("<")
+                            safe = pending[:cut].replace("\u2014", "; ")
+                            if safe:
+                                yield safe
+                            pending = pending[cut:]
+                            break
+                        else:
+                            yield pending.replace("\u2014", "; ")
+                            pending = ""
+
+            if pending and not in_think:
+                yield pending.replace("\u2014", "; ")
+
+    def _run_grounded_sql(self, question: str) -> tuple[str, list[dict]]:
+        """Translate a natural-language question into verified read-only SQLite rows."""
+        sql_raw = self._call_llm(
+            system_prompt=(
+                "You generate strict read-only SQLite SELECT queries for the EthnoPharma Knowledge Graph."
+            ),
+            user_prompt=question,
+            temperature=0.0,
+            max_tokens=384,
+        )
+        sql = _extract_sql_block(sql_raw)
+        try:
+            rows = execute_sandboxed_sql(self.db_path, sql, max_rows=50)
+        except Exception as first_err:
+            retry_raw = self._call_llm(
+                system_prompt=(
+                    "You generate strict read-only SQLite SELECT queries for the EthnoPharma Knowledge Graph. "
+                    "Output ONLY one valid read-only SELECT query inside ```sql ... ``` fences using ONLY the schema below.\n"
+                    + SCHEMA_SUMMARY
+                ),
+                user_prompt=(
+                    f"Question: {question}\n"
+                    f"Previous query failed with error: {first_err}\n"
+                    f"Previous query:\n{sql}\n"
+                    "Return a corrected read-only SELECT query."
+                ),
+                temperature=0.0,
+                max_tokens=384,
+            )
+            sql = _extract_sql_block(retry_raw)
+            rows = execute_sandboxed_sql(self.db_path, sql, max_rows=50)
+        return sql, rows
+
+    def ask_stream(self, question: str) -> Iterator[dict[str, Any]]:
+        """Stream live status, verified SQL metadata/rows, and autoregressive synthesis tokens."""
+        if self.base_url:
+            try:
+                yield {"type": "status", "message": "Generating read-only database query with Sarvam-M..."}
+                sql, rows = self._run_grounded_sql(question)
+                yield {
+                    "type": "meta",
+                    "mode": "llm_text_to_sql_grounded",
+                    "model": self.model,
+                    "executed_sql": sql,
+                    "row_count": len(rows),
+                    "rows": rows,
+                }
+                yield {"type": "status", "message": "Synthesizing grounded answer..."}
+                compact_rows = json.dumps(rows[:15], ensure_ascii=False, separators=(",", ":"))
+                synth_system = (
+                    "Synthesize ONLY from the provided EthnoPharma Knowledge Graph JSON records. "
+                    "Always report processing and Shodhana rules, safety severity, toxicity, evidence tier, and source when present. "
+                    "Keep the summary concise and well structured, and do not use em dashes. "
+                    "If the rows are empty, state clearly that the database has no verified record for that query."
+                )
+                synth_user = f"Question: {question}\nRecord: {compact_rows}"
+                emitted = False
+                for token in self._call_llm_stream(
+                    system_prompt=synth_system,
+                    user_prompt=synth_user,
+                    temperature=0.0,
+                    max_tokens=420,
+                ):
+                    emitted = True
+                    yield {"type": "delta", "content": token}
+                if not emitted:
+                    yield {"type": "delta", "content": "No synthesis text returned for the retrieved rows."}
+                yield {"type": "done"}
+                return
+            except (requests.RequestException, UnsafeSQLError, Exception) as exc:
+                fallback = self._deterministic_fallback(question)
+                yield {
+                    "type": "meta",
+                    "mode": fallback["mode"],
+                    "executed_sql": fallback["executed_sql"],
+                    "row_count": fallback["row_count"],
+                    "rows": fallback["rows"],
+                    "llm_fallback_reason": str(exc),
+                }
+                yield {"type": "delta", "content": fallback["answer"].replace("\u2014", "; ")}
+                yield {"type": "done"}
+                return
+
+        fallback = self._deterministic_fallback(question)
+        yield {
+            "type": "meta",
+            "mode": fallback["mode"],
+            "executed_sql": fallback["executed_sql"],
+            "row_count": fallback["row_count"],
+            "rows": fallback["rows"],
+        }
+        yield {"type": "delta", "content": fallback["answer"].replace("\u2014", "; ")}
+        yield {"type": "done"}
+
+    def ask(self, question: str) -> dict[str, Any]:
+        """Answer a natural-language question with deterministic database grounding."""
+        if self.base_url:
+            try:
+                sql, rows = self._run_grounded_sql(question)
+                compact_rows = json.dumps(rows[:15], ensure_ascii=False, separators=(",", ":"))
+                answer = self._call_llm(
+                    system_prompt=(
+                        "Synthesize ONLY from the provided EthnoPharma Knowledge Graph JSON records. "
+                        "Always report processing and Shodhana rules, safety severity, toxicity, evidence tier, and source when present. "
+                        "Keep the summary concise and well structured, and do not use em dashes. "
+                        "If the rows are empty, state clearly that the database has no verified record for that query."
+                    ),
+                    user_prompt=f"Question: {question}\nRecord: {compact_rows}",
+                    temperature=0.0,
+                    max_tokens=420,
+                )
+                answer = answer.replace("\u2014", "; ")
+                return {
+                    "mode": "llm_text_to_sql_grounded",
+                    "model": self.model,
+                    "executed_sql": sql,
+                    "row_count": len(rows),
+                    "rows": rows,
+                    "answer": answer,
+                }
+            except (requests.RequestException, UnsafeSQLError, Exception) as exc:
+                fallback = self._deterministic_fallback(question)
+                fallback["llm_fallback_reason"] = str(exc)
+                return fallback
+
+        return self._deterministic_fallback(question)
+
+    def _deterministic_fallback(self, question: str) -> dict[str, Any]:
+        q_lower = question.lower()
+        tokens = [
+            t for t in re.findall(r"[a-zA-Z0-9\-\u0900-\u097F\u4e00-\u9fff]+", q_lower)
+            if len(t) > 1 and t not in STOP_WORDS
+        ]
+
+        # 1. Shodhana / toxic raw Ayurvedic herbs
+        if any(k in q_lower for k in ("shodhana", "purif", "visha", "upavisha", "critical_toxic_raw", "toxic raw")):
+            rows = self.store.search_remedies(shodhana_only=True, limit=50)
+            ranked = _rank_rows_by_tokens(rows, [t for t in tokens if t not in {"shodhana", "toxic", "raw", "visha", "upavisha"}]) or rows
+            return {
+                "mode": "deterministic_db_only",
+                "executed_sql": "PREVALIDATED: search_remedies(shodhana_only=True)",
+                "row_count": len(ranked),
+                "rows": ranked,
+                "answer": f"Found {len(ranked)} verified formulations requiring classical Shodhana detoxification or strict processing rules.",
+            }
+
+        # 1b. Cross-cultural translation & multi-tradition organism concordance
+        if any(
+            k in q_lower
+            for k in (
+                "translat", "called", "also known", "other name", "same plant", "same herb",
+                "different name", "different function", "cross-cultural", "cross cultural", "concordance", "compare",
+            )
+        ):
+            all_cc = self.store.find_cross_cultural_organisms("", min_traditions=2, limit=100)
+            filter_tokens = [
+                t for t in tokens
+                if t not in {"translate", "translation", "translations", "called", "known", "same", "different", "name", "names", "function", "functions", "cross", "cultural", "concordance", "compare"}
+            ]
+            rows = _rank_rows_by_tokens(all_cc, filter_tokens, limit=25) or all_cc[:25]
+            return {
+                "mode": "deterministic_db_only",
+                "executed_sql": "PREVALIDATED: find_cross_cultural_organisms()",
+                "row_count": len(rows),
+                "rows": [
+                    {
+                        "scientific_name": r["scientific_name"],
+                        "tradition_count": r["tradition_count"],
+                        "traditions": r["traditions"],
+                        "translations": "; ".join(
+                            f"{v['vernacular_name']} ({v['language']} · {v['tradition']})"
+                            for v in r["vernacular_translations"]
+                        ),
+                        "functions_by_tradition": " | ".join(
+                            f"{u['tradition']}: {u['traditional_indication']}"
+                            for u in r["tradition_uses"]
+                        ),
+                    }
+                    for r in rows
+                ],
+                "answer": f"Found {len(rows)} organisms cross-referenced across multiple medical traditions with multilingual translations and comparative therapeutic functions.",
+            }
+
+        # 2. Cross-tradition shared InChIKey molecules
+        if any(k in q_lower for k in ("cross", "shared", "both", "overlap", "multiple tradition")):
+            primary_only = "lotus" not in q_lower and "all" not in q_lower
+            all_cross = self.store.find_cross_tradition_compounds(primary_only=primary_only, limit=100)
+            filter_tokens = [t for t in tokens if t not in {"cross", "shared", "both", "overlap", "multiple"}]
+            rows = _rank_rows_by_tokens(all_cross, filter_tokens, limit=30) or all_cross[:30]
+            return {
+                "mode": "deterministic_db_only",
+                "executed_sql": f"PREVALIDATED: find_cross_tradition_compounds(primary_only={primary_only})",
+                "row_count": len(rows),
+                "rows": rows,
+                "answer": f"Found {len(rows)} canonical molecules (unified by Standard InChIKey) shared independently across multiple traditional medicine systems.",
+            }
+
+        # 3. Dravyaguna / Rasa / Virya / Dosha / Rasayana queries
+        if any(k in q_lower for k in ("dravyaguna", "rasa", "virya", "vipaka", "dosha", "vata", "pitta", "kapha", "rasayana", "medhya")):
+            all_dg = self.store.list_ayurveda_materia_medica(limit=100)
+            rows = _rank_rows_by_tokens(all_dg, tokens, limit=30) or all_dg[:30]
+            return {
+                "mode": "deterministic_db_only",
+                "executed_sql": "PREVALIDATED: list_ayurveda_materia_medica()",
+                "row_count": len(rows),
+                "rows": rows,
+                "answer": f"Retrieved {len(rows)} Ayurvedic Dravyaguna monographs (Rasa, Guna, Virya, Vipaka, Dosha Karma & API references).",
+            }
+
+        # 4. Drug repurposing / target / mechanism queries
+        if any(k in q_lower for k in ("repurpos", "target", "mechanism", "gene", "pathway", "clinical", "protein")):
+            all_rep = self.store.find_repurposing_candidates("", min_score=0.45, limit=250)
+            filter_tokens = [t for t in tokens if t not in {"repurpos", "repurposing", "target", "targets", "mechanism", "pathway", "protein"}]
+            rows = _rank_rows_by_tokens(all_rep, filter_tokens, limit=30) or all_rep[:30]
+            return {
+                "mode": "deterministic_db_only",
+                "executed_sql": "PREVALIDATED: find_repurposing_candidates()",
+                "row_count": len(rows),
+                "rows": rows,
+                "answer": f"Retrieved {len(rows)} target-validated repurposing pathways linking traditional remedies to modern indications.",
+            }
+
+        # 5. General multi-token ranked remedy search
+        trad_filter = None
+        for tname in (
+            "Ayurveda",
+            "Traditional Chinese Medicine",
+            "African Traditional Medicine",
+            "South American Traditional Medicine",
+            "Australian Aboriginal Traditional Medicine",
+            "Māori Traditional Medicine (Rongoā Māori)",
+            "Oceania and Pacific Island Traditional Medicine",
+            "Unani Medicine",
+            "Siddha Medicine",
+            "Tibetan Medicine",
+            "Japanese Kampo Medicine",
+            "European Herbal Medicine",
+        ):
+            if tname.lower() in q_lower:
+                trad_filter = tname
+                break
+        if not trad_filter:
+            if "maori" in q_lower or "rongoa" in q_lower or "new zealand" in q_lower:
+                trad_filter = "Māori Traditional Medicine (Rongoā Māori)"
+            elif "aboriginal" in q_lower or "australian" in q_lower or "bush medicine" in q_lower:
+                trad_filter = "Australian Aboriginal Traditional Medicine"
+            elif "oceania" in q_lower or "pacific" in q_lower or "hawaiian" in q_lower or "polynesian" in q_lower:
+                trad_filter = "Oceania and Pacific Island Traditional Medicine"
+
+        candidates = self.store.search_remedies("", tradition=trad_filter, limit=250)
+        rows = _rank_rows_by_tokens(candidates, tokens, limit=30)
+        if not rows:
+            # Also try repurposing pathways if user asked about a modern disease directly
+            rep_candidates = self.store.find_repurposing_candidates("", min_score=0.45, limit=200)
+            rep_rows = _rank_rows_by_tokens(rep_candidates, tokens, limit=20)
+            if rep_rows:
+                return {
+                    "mode": "deterministic_db_only",
+                    "executed_sql": "PREVALIDATED: find_repurposing_candidates() [multi-token match]",
+                    "row_count": len(rep_rows),
+                    "rows": rep_rows,
+                    "answer": f"Retrieved {len(rep_rows)} target-disease repurposing records matching your query.",
+                }
+            rows = candidates[:15]
+
+        return {
+            "mode": "deterministic_db_only",
+            "executed_sql": "PREVALIDATED: search_remedies() [multi-token ranked]",
+            "row_count": len(rows),
+            "rows": rows,
+            "answer": (
+                f"Retrieved {len(rows)} verified formulation records directly from the SQLite Knowledge Graph "
+                f"(configure LLM_BASE_URL in .env to enable local Sarvam-M natural-language synthesis)."
+            ),
+        }

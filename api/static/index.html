@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EthnoPharma Knowledge Graph: Global Ethnopharmacology Atlas</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PERSISTENT LEFT SIDEBAR (DESKTOP) / CLEAN WRAPPED TOP NAVIGATION (COMPACT VIEWPORTS) -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22c4.5-2 7-6.5 7-12 0-3-1.5-5.5-7-8-5.5 2.5-7 5-7 8 0 5.5 2.5 10 7 12z" />
+              <path d="M12 22V9" />
+              <path d="M12 14l3.5-2.5" />
+              <path d="M12 11.5L8.5 9" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1 class="brand-title">EthnoPharma</h1>
+            <p class="brand-sub">Knowledge Graph Atlas</p>
+          </div>
+        </div>
+        <button id="themeToggleMobile" class="icon-btn mobile-only" type="button" title="Switch light or dark theme" aria-label="Switch theme">
+          <span class="theme-icon-slot"></span>
+        </button>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="Explorer sections">
+        <button class="nav-item active" data-tab="remedies" role="tab" aria-selected="true">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+          </span>
+          <span class="nav-label">Formulations</span>
+          <span class="nav-count" id="navCountFormulations">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="ayurveda" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </span>
+          <span class="nav-label">Ayurveda Dravyaguna</span>
+          <span class="nav-count" id="navCountAyurveda">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="concordance" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+          </span>
+          <span class="nav-label">Cross-Cultural Concordance</span>
+          <span class="nav-count" id="navCountConcordance">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="cross" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </span>
+          <span class="nav-label">Cross-Tradition Molecules</span>
+          <span class="nav-count" id="navCountCross">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="repurposing" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="6" r="3" />
+              <circle cx="18" cy="6" r="3" />
+              <circle cx="12" cy="18" r="3" />
+              <path d="M8.6 7.5 10.7 15.3" />
+              <path d="M15.4 7.5 13.3 15.3" />
+              <path d="M9 6h6" />
+            </svg>
+          </span>
+          <span class="nav-label">Target Repurposing</span>
+          <span class="nav-count" id="navCountTargets">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="lab" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+          </span>
+          <span class="nav-label">Query and Database Sandbox</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-stats" aria-label="Knowledge graph summary">
+        <div class="sidebar-stats-title">Knowledge Graph Coverage</div>
+        <div class="mini-stat-grid">
+          <button type="button" class="mini-stat" data-jump-tab="remedies">
+            <span class="mini-stat-val" id="mOrganisms">0</span>
+            <span class="mini-stat-lbl">Organisms</span>
+          </button>
+          <button type="button" class="mini-stat" data-jump-tab="cross">
+            <span class="mini-stat-val" id="mCompounds">0</span>
+            <span class="mini-stat-lbl">Molecules</span>
+          </button>
+          <button type="button" class="mini-stat" data-jump-tab="repurposing">
+            <span class="mini-stat-val" id="mTargets">0</span>
+            <span class="mini-stat-lbl">Targets</span>
+          </button>
+          <button type="button" class="mini-stat" data-jump-tab="repurposing">
+            <span class="mini-stat-val" id="mDiseases">0</span>
+            <span class="mini-stat-lbl">Diseases</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="sidebar-action-btn" type="button" title="Switch light or dark theme">
+          <span class="theme-icon-slot"></span>
+          <span id="themeLabel">Dark Appearance</span>
+        </button>
+        <a class="sidebar-action-link" href="/docs" target="_blank" rel="noopener">
+          <span>Developer Documentation</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN EXPLORER WORKSPACE -->
+    <main class="workspace">
+      <header class="workspace-header">
+        <div class="workspace-heading">
+          <h2 id="viewTitle" class="view-title">Classical Formulations</h2>
+          <p id="viewSubtitle" class="view-subtitle">Explore provenance-backed preparations across twelve global medical traditions, mapped to canonical molecules and classical safety rules.</p>
+        </div>
+        <div class="research-pill" role="note">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Research Informatics Only: Linked to primary references and Standard International Chemical Identifier Keys. Not clinical medical advice.</span>
+        </div>
+      </header>
+
+      <!-- PANEL 1: FORMULATIONS -->
+      <section id="panel-remedies" class="panel active">
+        <div class="filter-surface">
+          <div class="search-row">
+            <div class="search-field has-icon">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input id="remedyQ" type="search" placeholder="Search any herb, Sanskrit or local translation, botanical species, compound, or ailment..." />
+              <kbd class="kbd-hint" id="remedyKbd" aria-hidden="true">/</kbd>
+              <button id="remedyClearQ" class="clear-input-btn hidden" type="button" aria-label="Clear search">&times;</button>
+            </div>
+            <button id="remedyResetBtn" class="btn-ghost hidden" type="button">Reset Filters</button>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-label">Medical Tradition</div>
+            <div id="traditionPills" class="pill-wrap" role="group" aria-label="Filter by medical tradition"></div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-block">
+              <label class="control-label" for="safetySelect">Safety Severity</label>
+              <select id="safetySelect" aria-label="Filter by safety severity">
+                <option value="all">Any Safety Level</option>
+                <option value="low">Low Risk</option>
+                <option value="moderate">Moderate Risk</option>
+                <option value="high">High Risk</option>
+                <option value="critical_toxic_raw">Critical Toxic Raw (Mandatory Shodhana)</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <span class="control-label">Biological Kingdom</span>
+              <div id="kingdomPills" class="segmented-group" role="group" aria-label="Filter by biological kingdom">
+                <button type="button" class="seg-btn active" data-kingdom="all">All</button>
+                <button type="button" class="seg-btn" data-kingdom="plant">Plant</button>
+                <button type="button" class="seg-btn" data-kingdom="fungus">Fungus</button>
+                <button type="button" class="seg-btn" data-kingdom="mineral">Mineral</button>
+                <button type="button" class="seg-btn" data-kingdom="animal">Animal</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="control-label">Purification Protocol</span>
+              <label class="switch-pill">
+                <input type="checkbox" id="shodhanaToggle" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Mandatory Shodhana Only</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <div class="result-meta" id="remedyMeta">Loading formulations...</div>
+        </div>
+        <div id="remedyResults" class="card-stack"></div>
+      </section>
+
+      <!-- PANEL 2: AYURVEDA DRAVYAGUNA -->
+      <section id="panel-ayurveda" class="panel">
+        <div class="filter-surface">
+          <div class="search-row">
+            <div class="search-field has-icon">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input id="ayurQ" type="search" placeholder="Search Sanskrit name, botanical species, Dashamoola, Rasa, Rasayana, or Upavisha..." />
+            </div>
+            <button id="ayurResetBtn" class="btn-ghost hidden" type="button">Reset Filters</button>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-label">Classical Therapeutic Class</div>
+            <div id="ayurClassPills" class="pill-wrap" role="group" aria-label="Filter by Ayurveda therapeutic class">
+              <button type="button" class="filter-pill active" data-class="all">All Classes</button>
+              <button type="button" class="filter-pill" data-class="Rasayana">Rasayana (Rejuvenative)</button>
+              <button type="button" class="filter-pill" data-class="Medhya">Medhya (Cognitive)</button>
+              <button type="button" class="filter-pill" data-class="Dashamoola">Dashamoola (Ten Roots)</button>
+              <button type="button" class="filter-pill" data-class="Hridya">Hridya (Cardiotonic)</button>
+              <button type="button" class="filter-pill" data-class="Deepana">Deepana and Pachana (Digestive)</button>
+              <button type="button" class="filter-pill" data-class="Pramehaghna">Pramehaghna (Metabolic)</button>
+              <button type="button" class="filter-pill" data-class="Yakrit">Hepatoprotective</button>
+              <button type="button" class="filter-pill" data-class="Visha">Visha and Upavisha (Toxic Raw)</button>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-block">
+              <span class="control-label">Virya (Thermal Potency)</span>
+              <div id="ayurViryaPills" class="segmented-group" role="group" aria-label="Filter by Virya potency">
+                <button type="button" class="seg-btn active" data-virya="all">Any</button>
+                <button type="button" class="seg-btn" data-virya="Ushna">Ushna (Heating)</button>
+                <button type="button" class="seg-btn" data-virya="Sheeta">Sheeta (Cooling)</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label" for="ayurDosha">Dosha Action</label>
+              <select id="ayurDosha" aria-label="Filter by Dosha action">
+                <option value="all">Any Dosha Action</option>
+                <option value="Tridoshahara">Tridoshahara (Balances All Three Doshas)</option>
+                <option value="Vata">Pacifies Vata</option>
+                <option value="Pitta">Pacifies Pitta</option>
+                <option value="Kapha">Pacifies Kapha</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <span class="control-label">Detoxification Status</span>
+              <label class="switch-pill">
+                <input type="checkbox" id="ayurShodhana" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Mandatory Shodhana Only</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <div class="result-meta" id="ayurMeta">Loading Ayurveda monographs...</div>
+        </div>
+        <div id="ayurResults" class="card-grid-two"></div>
+      </section>
+
+      <!-- PANEL 3: CROSS-CULTURAL CONCORDANCE -->
+      <section id="panel-concordance" class="panel">
+        <div class="filter-surface">
+          <div class="search-row">
+            <div class="search-field has-icon">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input id="ccQ" type="search" placeholder="Search any local name or translation (Ashwagandha, Nan Fei Zui Jia, Ubuvimbha, Olena, Noni, Tamanu, Haritaki)..." />
+            </div>
+            <select id="ccMinTrad" class="compact-select" aria-label="Minimum number of medical traditions">
+              <option value="2">Two or More Traditions</option>
+              <option value="3">Three or More Traditions</option>
+              <option value="4">Four or More Traditions</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-label">Quick Cross-Cultural Spotlights</div>
+            <div class="pill-wrap" id="ccQuickPills">
+              <button type="button" class="filter-pill active" data-cc-q="">All Multi-Tradition Species</button>
+              <button type="button" class="filter-pill" data-cc-q="Ashwagandha">Ashwagandha / Nan Fei Zui Jia / Ubuvimbha</button>
+              <button type="button" class="filter-pill" data-cc-q="Olena">Turmeric / Haldi / Jiang Huang / Olena</button>
+              <button type="button" class="filter-pill" data-cc-q="Noni">Noni / Morinda citrifolia</button>
+              <button type="button" class="filter-pill" data-cc-q="Tamanu">Tamanu / Punnaga</button>
+              <button type="button" class="filter-pill" data-cc-q="Haritaki">Haritaki / He Zi</button>
+              <button type="button" class="filter-pill" data-cc-q="Ginger">Ginger / Shunthi / Sheng Jiang</button>
+              <button type="button" class="filter-pill" data-cc-q="Mandukaparni">Gotu Kola / Mandukaparni / Ji Xue Cao</button>
+              <button type="button" class="filter-pill" data-cc-q="Bhringaraja">Bhringaraja / Mo Han Lian</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <div class="result-meta" id="ccMeta">Loading cross-cultural species...</div>
+        </div>
+        <div id="ccResults" class="card-stack"></div>
+      </section>
+
+      <!-- PANEL 4: CROSS-TRADITION MOLECULES -->
+      <section id="panel-cross" class="panel">
+        <div class="filter-surface">
+          <div class="search-row">
+            <div class="search-field has-icon">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input id="crossQ" type="search" placeholder="Filter by compound name, chemical identifier key, ChEMBL identifier, species, or medical tradition..." />
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-block">
+              <label class="control-label" for="crossMinTrad">Minimum Shared Traditions</label>
+              <select id="crossMinTrad" aria-label="Minimum number of traditions">
+                <option value="2">Two or More Traditions</option>
+                <option value="3">Three or More Traditions</option>
+                <option value="4">Four or More Traditions</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <span class="control-label">Curation Tier</span>
+              <label class="switch-pill">
+                <input type="checkbox" id="crossPrimaryOnly" checked />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Primary Curated Actives Only</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <div class="result-meta" id="crossMeta">Loading cross-tradition molecules...</div>
+        </div>
+        <div id="crossResults" class="card-grid-two"></div>
+      </section>
+
+      <!-- PANEL 5: TARGET REPURPOSING -->
+      <section id="panel-repurposing" class="panel">
+        <div class="filter-surface">
+          <div class="search-row">
+            <div class="search-field has-icon">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input id="repQ" type="search" placeholder="Filter by disease, gene symbol, protein target, organism, or canonical molecule..." />
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-block">
+              <label class="control-label" for="repScore">Minimum Open Targets Association Score: <strong id="repScoreVal">0.55</strong></label>
+              <div class="range-shell">
+                <input id="repScore" type="range" min="0.40" max="0.95" step="0.05" value="0.55" />
+                <div class="range-marks"><span>0.40</span><span>0.70</span><span>0.95</span></div>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="control-label">Curation Tier</span>
+              <label class="switch-pill">
+                <input type="checkbox" id="repPrimaryOnly" checked />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Primary Curated Actives Only</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <div class="result-meta" id="repMeta">Loading repurposing pathways...</div>
+        </div>
+        <div id="repResults" class="card-stack"></div>
+      </section>
+
+      <!-- PANEL 6: GROUNDED QUERY AND DATABASE SANDBOX -->
+      <section id="panel-lab" class="panel">
+        <div class="lab-stack">
+          <div class="lab-card">
+            <div class="lab-card-head">
+              <div>
+                <h3>Grounded Natural-Language Query</h3>
+                <p class="muted">Routes through your local fine-tuned Sarvam-M language model when configured, or executes deterministic multi-term database retrieval offline.</p>
+              </div>
+            </div>
+
+            <div class="pill-wrap" id="askSamples">
+              <button type="button" class="filter-pill" data-q="Compare Ashwagandha translations and different functions across Ayurveda, Traditional Chinese Medicine, Unani Medicine, and African Traditional Medicine">Compare Ashwagandha across cultures</button>
+              <button type="button" class="filter-pill" data-q="Show Māori Traditional Medicine (Rongoā Māori) remedies">Māori Rongoā remedies</button>
+              <button type="button" class="filter-pill" data-q="Which Ayurvedic herbs require Shodhana detoxification?">Ayurvedic Shodhana toxic herbs</button>
+              <button type="button" class="filter-pill" data-q="Which compounds are shared across Ayurveda, Traditional Chinese Medicine, and African Traditional Medicine?">Cross-tradition shared molecules</button>
+              <button type="button" class="filter-pill" data-q="Find repurposing targets for Parkinson disease or dyslipidemia">Parkinson disease and dyslipidemia targets</button>
+            </div>
+
+            <div class="search-row" style="margin-top: 12px;">
+              <div class="search-field has-icon">
+                <span class="search-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+                <input id="askQ" type="text" placeholder="Ask a grounded ethnopharmacology question..." />
+              </div>
+              <button id="askBtn" class="btn-primary" type="button">Run Query</button>
+            </div>
+
+            <div id="askOutput" class="lab-output"></div>
+          </div>
+
+          <div class="lab-card">
+            <div class="lab-card-head">
+              <div>
+                <h3>Read-Only Database Query Sandbox</h3>
+                <p class="muted">Protected by operating-system read-only mode, a mutating-keyword blocklist, and a three-second execution timeout.</p>
+              </div>
+            </div>
+
+            <div class="pill-wrap" id="sqlSamples">
+              <button type="button" class="filter-pill" data-sql="SELECT dg.sanskrit_name, o.scientific_name, dg.virya, dg.dosha_karma, dg.shodhana_required FROM ayurveda_dravyaguna dg JOIN organisms o ON o.organism_id = dg.organism_id ORDER BY dg.shodhana_required DESC, dg.sanskrit_name LIMIT 25;">Ayurveda Dravyaguna Monographs</button>
+              <button type="button" class="filter-pill" data-sql="SELECT scientific_name, tradition_count, traditions FROM v_cross_cultural_organisms ORDER BY tradition_count DESC, scientific_name LIMIT 25;">Cross-Cultural Species View</button>
+              <button type="button" class="filter-pill" data-sql="SELECT inchikey, compound_name, chembl_id, tradition_count, traditions FROM v_cross_tradition_compounds ORDER BY tradition_count DESC LIMIT 25;">Cross-Tradition Molecules View</button>
+              <button type="button" class="filter-pill" data-sql="SELECT o.kingdom, COUNT(*) AS organisms FROM organisms GROUP BY o.kingdom ORDER BY organisms DESC;">Kingdom Breakdown</button>
+              <button type="button" class="filter-pill" data-sql="SELECT c.preferred_name, pt.gene_symbol, ct.action_type, d.disease_name, td.association_score FROM compound_targets ct JOIN compounds c ON c.inchikey = ct.inchikey JOIN protein_targets pt ON pt.target_id = ct.target_id JOIN target_diseases td ON td.target_id = pt.target_id JOIN diseases d ON d.disease_id = td.disease_id ORDER BY td.association_score DESC LIMIT 25;">Top Repurposing Pathways</button>
+            </div>
+
+            <textarea id="sqlInput" rows="5" spellcheck="false" style="margin-top: 12px;">SELECT dg.sanskrit_name, o.scientific_name, dg.rasa, dg.virya, dg.dosha_karma, dg.shodhana_required
+FROM ayurveda_dravyaguna dg
+JOIN organisms o ON o.organism_id = dg.organism_id
+ORDER BY dg.shodhana_required DESC, dg.sanskrit_name
+LIMIT 20;</textarea>
+
+            <div class="sql-actions">
+              <button id="sqlBtn" class="btn-primary" type="button">Execute Read-Only Query</button>
+              <span class="muted" id="sqlStatus"></span>
+            </div>
+
+            <div id="sqlOutput" class="lab-output"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER PROVENANCE DOSSIER DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="dossierDrawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div class="drawer-heading-group">
+        <div class="drawer-kicker-row">
+          <button id="drawerBackBtn" class="drawer-back-btn hidden" type="button">&larr; Back</button>
+          <span class="drawer-kicker" id="drawerKicker">Provenance Dossier</span>
+        </div>
+        <h2 id="drawerTitle" class="drawer-title">Loading...</h2>
+      </div>
+      <button id="drawerClose" class="icon-btn" type="button" aria-label="Close dossier">&times;</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
