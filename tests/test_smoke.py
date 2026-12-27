@@ -346,6 +346,18 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertNotIn("internal", full_text)
         self.assertNotIn("\u2014", full_text)
 
+        # 3. Verify strict deterministic rescue rescues cross-tradition molecules while preserving abstention for fictional entities
+        rescued_cross = stream_assistant._deterministic_strict_rescue(
+            "Which compounds are shared across Ayurveda, Traditional Chinese Medicine, and African Traditional Medicine?"
+        )
+        self.assertIsNotNone(rescued_cross)
+        self.assertGreaterEqual(len(rescued_cross[1]), 1)
+
+        rescued_fictional = stream_assistant._deterministic_strict_rescue(
+            "Show verified clinical safety data for Martian blue moss in Ayurveda."
+        )
+        self.assertIsNone(rescued_fictional)
+
     def test_fastapi_endpoints_and_ui(self):
         client = TestClient(app)
         self.assertEqual(client.get("/").status_code, 200)

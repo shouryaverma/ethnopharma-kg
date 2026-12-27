@@ -94,6 +94,7 @@ function modeLabel(mode) {
   const map = {
     deterministic_db_only: "Deterministic Database Retrieval",
     llm_text_to_sql_grounded: "Grounded Language Model Query",
+    llm_hybrid_grounded: "Grounded Language Model Query (Verified Store Retrieval)",
   };
   return map[mode] || cleanText(mode);
 }

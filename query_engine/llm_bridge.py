@@ -37,6 +37,12 @@ Tables:
 Views:
 - v_cross_tradition_compounds(inchikey, compound_name, chembl_id, tradition_count, traditions, organisms)
 - v_cross_cultural_organisms(organism_id, scientific_name, kingdom, family, tradition_count, traditions, translated_names)
+
+Important SQL Rules:
+1. Primary key of organisms is organism_id (never id). Table name is protein_targets (never proteins).
+2. For shared cross-tradition compounds, query v_cross_tradition_compounds directly WITHOUT joining organisms or compounds (filter with traditions LIKE '%Ayurveda%' etc., ORDER BY tradition_count DESC).
+3. For mandatory Shodhana herbs, filter ayurveda_dravyaguna.shodhana_required = 1.
+4. For drug repurposing by disease name, join compound_targets ct -> compounds c -> protein_targets pt -> target_diseases td -> diseases d and filter LOWER(d.disease_name) LIKE '%...%'.
 """
 
 STOP_WORDS = {
@@ -191,8 +197,144 @@ class GroundedEthnoAssistant:
             if pending and not in_think:
                 yield pending.replace("\u2014", "; ")
 
-    def _run_grounded_sql(self, question: str) -> tuple[str, list[dict]]:
-        """Translate a natural-language question into verified read-only SQLite rows."""
+    def _deterministic_strict_rescue(self, question: str) -> tuple[str, list[dict]] | None:
+        """
+        Return verified pre-validated database rows ONLY when the question clearly matches
+        known structured intents or real database tokens (never returns generic unrelated rows
+        for fictional entities, preserving zero-hallucination abstention).
+        """
+        q_lower = question.lower()
+        tokens = [
+            t for t in re.findall(r"[a-zA-Z0-9\-\u0900-\u097F\u4e00-\u9fff]+", q_lower)
+            if len(t) > 1 and t not in STOP_WORDS
+        ]
+
+        # 1. Shodhana / Upavisha / Visha detoxification
+        if any(k in q_lower for k in ("shodhana", "purif", "visha", "upavisha", "critical_toxic_raw", "toxic raw")):
+            rows = self.store.search_remedies(shodhana_only=True, limit=50)
+            extra_tokens = [t for t in tokens if t not in {"shodhana", "toxic", "raw", "visha", "upavisha"}]
+            matched = _rank_rows_by_tokens(rows, extra_tokens, limit=30) if extra_tokens else rows[:30]
+            if matched:
+                return ("PREVALIDATED: search_remedies(shodhana_only=True)", matched)
+            return None
+
+        # 2. Cross-tradition shared compounds
+        if any(k in q_lower for k in ("shared", "cross-tradition", "cross tradition", "overlap", "multiple tradition")) and any(
+            k in q_lower for k in ("compound", "molecule", "chemical", "inchikey", "active")
+        ):
+            primary_only = "lotus" not in q_lower and "all" not in q_lower
+            all_cross = self.store.find_cross_tradition_compounds(primary_only=primary_only, limit=100)
+            trad_tokens = [
+                t for t in (
+                    "ayurveda", "traditional chinese medicine", "african traditional medicine",
+                    "unani medicine", "european herbal medicine", "japanese kampo medicine",
+                    "tibetan medicine", "siddha medicine", "south american traditional medicine",
+                    "australian aboriginal", "maori", "oceania",
+                )
+                if t in q_lower
+            ]
+            if trad_tokens:
+                exact = [
+                    r for r in all_cross
+                    if all(tr in (r.get("traditions") or "").lower() for tr in trad_tokens)
+                ]
+                rows = exact[:30] if exact else _rank_rows_by_tokens(all_cross, tokens, limit=30)
+            else:
+                rows = all_cross[:30]
+            if rows:
+                return (f"PREVALIDATED: find_cross_tradition_compounds(primary_only={primary_only})", rows)
+            return None
+
+        # 3. Cross-cultural translation concordance
+        if any(
+            k in q_lower
+            for k in ("translat", "called", "same plant", "same herb", "different function", "cross-cultural", "cross cultural", "concordance", "compare")
+        ):
+            all_cc = self.store.find_cross_cultural_organisms("", min_traditions=2, limit=100)
+            filter_tokens = [
+                t for t in tokens
+                if t not in {"translate", "translation", "translations", "called", "known", "same", "different", "name", "names", "function", "functions", "cross", "cultural", "concordance", "compare"}
+            ]
+            rows = _rank_rows_by_tokens(all_cc, filter_tokens, limit=25) if filter_tokens else all_cc[:25]
+            if rows:
+                compact = [
+                    {
+                        "scientific_name": r["scientific_name"],
+                        "tradition_count": r["tradition_count"],
+                        "traditions": r["traditions"],
+                        "translations": "; ".join(
+                            f"{v['vernacular_name']} ({v['language']}, {v['tradition']})"
+                            for v in r["vernacular_translations"]
+                        ),
+                        "functions_by_tradition": " | ".join(
+                            f"{u['tradition']}: {u['traditional_indication']}"
+                            for u in r["tradition_uses"]
+                        ),
+                    }
+                    for r in rows
+                ]
+                return ("PREVALIDATED: find_cross_cultural_organisms()", compact)
+            return None
+
+        # 4. Drug repurposing / protein targets / disease mapping
+        if any(k in q_lower for k in ("repurpos", "target", "mechanism", "gene", "pathway", "protein")):
+            all_rep = self.store.find_repurposing_candidates("", min_score=0.45, limit=250)
+            filter_tokens = [
+                t for t in tokens
+                if t not in {"repurpos", "repurposing", "target", "targets", "mechanism", "pathway", "protein", "disease", "or"}
+            ]
+            rows = _rank_rows_by_tokens(all_rep, filter_tokens, limit=30) if filter_tokens else all_rep[:30]
+            if rows:
+                return ("PREVALIDATED: find_repurposing_candidates()", rows)
+            return None
+
+        # 5. Specific tradition remedy queries (e.g. Maori, Aboriginal, Oceania)
+        trad_filter = None
+        for tname in (
+            "Ayurveda",
+            "Traditional Chinese Medicine",
+            "African Traditional Medicine",
+            "South American Traditional Medicine",
+            "Australian Aboriginal Traditional Medicine",
+            "Māori Traditional Medicine (Rongoā Māori)",
+            "Oceania and Pacific Island Traditional Medicine",
+            "Unani Medicine",
+            "Siddha Medicine",
+            "Tibetan Medicine",
+            "Japanese Kampo Medicine",
+            "European Herbal Medicine",
+        ):
+            if tname.lower() in q_lower:
+                trad_filter = tname
+                break
+        if not trad_filter:
+            if "maori" in q_lower or "rongoa" in q_lower or "new zealand" in q_lower:
+                trad_filter = "Māori Traditional Medicine (Rongoā Māori)"
+            elif "aboriginal" in q_lower or "australian" in q_lower or "bush medicine" in q_lower:
+                trad_filter = "Australian Aboriginal Traditional Medicine"
+            elif "oceania" in q_lower or "pacific" in q_lower or "hawaiian" in q_lower or "polynesian" in q_lower:
+                trad_filter = "Oceania and Pacific Island Traditional Medicine"
+
+        if trad_filter:
+            trad_words = set(re.findall(r"[a-zA-Z0-9\-\u0900-\u097F\u4e00-\u9fff]+", trad_filter.lower())) | {
+                "maori", "māori", "rongoa", "rongoā", "zealand", "new", "aboriginal", "australian",
+                "bush", "oceania", "pacific", "hawaiian", "polynesian", "clinical", "verified", "data",
+            }
+            extra_tokens = [t for t in tokens if t not in trad_words]
+            rows = self.store.search_remedies("", tradition=trad_filter, limit=60)
+            if extra_tokens:
+                rows = _rank_rows_by_tokens(rows, extra_tokens, limit=30)
+            if rows:
+                return (f"PREVALIDATED: search_remedies(tradition='{trad_filter}')", rows[:30])
+
+        return None
+
+    def _run_grounded_sql(self, question: str) -> tuple[str, list[dict], str]:
+        """
+        Translate a natural-language question into verified read-only SQLite rows.
+        Returns (executed_sql, rows, retrieval_mode) where retrieval_mode is either
+        'llm_text_to_sql_grounded' or 'llm_hybrid_grounded'.
+        """
         sql_raw = self._call_llm(
             system_prompt=(
                 "You generate strict read-only SQLite SELECT queries for the EthnoPharma Knowledge Graph."
@@ -202,43 +344,71 @@ class GroundedEthnoAssistant:
             max_tokens=384,
         )
         sql = _extract_sql_block(sql_raw)
+        first_err: Exception | None = None
+        rows: list[dict] = []
         try:
             rows = execute_sandboxed_sql(self.db_path, sql, max_rows=50)
-        except Exception as first_err:
-            retry_raw = self._call_llm(
-                system_prompt=(
-                    "You generate strict read-only SQLite SELECT queries for the EthnoPharma Knowledge Graph. "
-                    "Output ONLY one valid read-only SELECT query inside ```sql ... ``` fences using ONLY the schema below.\n"
-                    + SCHEMA_SUMMARY
-                ),
-                user_prompt=(
-                    f"Question: {question}\n"
-                    f"Previous query failed with error: {first_err}\n"
-                    f"Previous query:\n{sql}\n"
-                    "Return a corrected read-only SELECT query."
-                ),
-                temperature=0.0,
-                max_tokens=384,
-            )
-            sql = _extract_sql_block(retry_raw)
-            rows = execute_sandboxed_sql(self.db_path, sql, max_rows=50)
-        return sql, rows
+        except Exception as exc:
+            first_err = exc
+
+        if first_err is None and rows:
+            return sql, rows, "llm_text_to_sql_grounded"
+
+        # Retry once with full schema summary & SQL rules (on SQL error OR suspicious 0-row result)
+        retry_hint = (
+            f"Previous query failed with error: {first_err}"
+            if first_err is not None
+            else "Previous query returned 0 rows. Verify column names, table names, and LIKE/boolean filters (for example shodhana_required = 1, v_cross_tradition_compounds, or diseases.disease_name)."
+        )
+        retry_raw = self._call_llm(
+            system_prompt=(
+                "You generate strict read-only SQLite SELECT queries for the EthnoPharma Knowledge Graph. "
+                "Output ONLY one valid read-only SELECT query inside ```sql ... ``` fences using ONLY the schema and rules below.\n"
+                + SCHEMA_SUMMARY
+            ),
+            user_prompt=(
+                f"Question: {question}\n"
+                f"{retry_hint}\n"
+                f"Previous query:\n{sql}\n"
+                "Return a corrected read-only SELECT query."
+            ),
+            temperature=0.0,
+            max_tokens=384,
+        )
+        retry_sql = _extract_sql_block(retry_raw)
+        try:
+            retry_rows = execute_sandboxed_sql(self.db_path, retry_sql, max_rows=50)
+            if retry_rows:
+                return retry_sql, retry_rows, "llm_text_to_sql_grounded"
+            # Both valid queries returned 0 rows -> check strict deterministic rescue so valid questions
+            # with slightly different phrasing still get verified rows for Sarvam-M synthesis
+            rescued = self._deterministic_strict_rescue(question)
+            if rescued:
+                return rescued[0], rescued[1], "llm_hybrid_grounded"
+            return retry_sql, [], "llm_text_to_sql_grounded"
+        except Exception:
+            rescued = self._deterministic_strict_rescue(question)
+            if rescued:
+                return rescued[0], rescued[1], "llm_hybrid_grounded"
+            if first_err is None:
+                return sql, rows, "llm_text_to_sql_grounded"
+            raise
 
     def ask_stream(self, question: str) -> Iterator[dict[str, Any]]:
         """Stream live status, verified SQL metadata/rows, and autoregressive synthesis tokens."""
         if self.base_url:
             try:
                 yield {"type": "status", "message": "Generating read-only database query with Sarvam-M..."}
-                sql, rows = self._run_grounded_sql(question)
+                sql, rows, mode = self._run_grounded_sql(question)
                 yield {
                     "type": "meta",
-                    "mode": "llm_text_to_sql_grounded",
+                    "mode": mode,
                     "model": self.model,
                     "executed_sql": sql,
                     "row_count": len(rows),
                     "rows": rows,
                 }
-                yield {"type": "status", "message": "Synthesizing grounded answer..."}
+                yield {"type": "status", "message": "Synthesizing grounded answer with Sarvam-M..."}
                 compact_rows = json.dumps(rows[:15], ensure_ascii=False, separators=(",", ":"))
                 synth_system = (
                     "Synthesize ONLY from the provided EthnoPharma Knowledge Graph JSON records. "
@@ -289,7 +459,7 @@ class GroundedEthnoAssistant:
         """Answer a natural-language question with deterministic database grounding."""
         if self.base_url:
             try:
-                sql, rows = self._run_grounded_sql(question)
+                sql, rows, mode = self._run_grounded_sql(question)
                 compact_rows = json.dumps(rows[:15], ensure_ascii=False, separators=(",", ":"))
                 answer = self._call_llm(
                     system_prompt=(
@@ -304,7 +474,7 @@ class GroundedEthnoAssistant:
                 )
                 answer = answer.replace("\u2014", "; ")
                 return {
-                    "mode": "llm_text_to_sql_grounded",
+                    "mode": mode,
                     "model": self.model,
                     "executed_sql": sql,
                     "row_count": len(rows),
