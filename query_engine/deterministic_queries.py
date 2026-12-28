@@ -76,12 +76,12 @@ class EthnoPharmaStore:
         safety: str | None = None,
         shodhana_only: bool = False,
         kingdom: str | None = None,
-        limit: int = 200,
+        limit: int = 250,
     ) -> list[dict]:
         """Search across scientific names, vernacular names, Dravyaguna properties, ailments, formulations, and active compounds."""
-        q = f"%{query.strip()}%"
+        q_clean = query.strip()
         sql = """
-            SELECT DISTINCT
+            SELECT
                 f.formulation_id,
                 f.name AS formulation_name,
                 f.tradition,
@@ -146,29 +146,38 @@ class EthnoPharmaStore:
             JOIN organisms o ON o.organism_id = f.organism_id
             JOIN sources s ON s.source_id = f.source_id
             LEFT JOIN ayurveda_dravyaguna dg ON dg.organism_id = o.organism_id
-            LEFT JOIN vernacular_names vn ON vn.organism_id = o.organism_id
-            LEFT JOIN organism_compounds oc ON oc.organism_id = o.organism_id
-            LEFT JOIN compounds c ON c.inchikey = oc.inchikey
-            WHERE (
-                ? = '%%'
-                OR o.scientific_name LIKE ?
-                OR f.name LIKE ?
-                OR f.traditional_indication LIKE ?
-                OR f.modern_symptom_mapping LIKE ?
-                OR f.preparation_method LIKE ?
-                OR f.processing_required LIKE ?
-                OR f.vehicle_anupana LIKE ?
-                OR vn.vernacular_name LIKE ?
-                OR vn.transliteration LIKE ?
-                OR c.preferred_name LIKE ?
-                OR c.inchikey LIKE ?
-                OR dg.sanskrit_name LIKE ?
-                OR dg.therapeutic_class LIKE ?
-                OR dg.dosha_karma LIKE ?
-                OR dg.rasa LIKE ?
-            )
+            WHERE 1 = 1
         """
-        params: list[Any] = [q] * 16
+        params: list[Any] = []
+        if q_clean:
+            q = f"%{q_clean}%"
+            sql += """
+              AND (
+                  o.scientific_name LIKE ?
+                  OR f.name LIKE ?
+                  OR f.traditional_indication LIKE ?
+                  OR f.modern_symptom_mapping LIKE ?
+                  OR f.preparation_method LIKE ?
+                  OR f.processing_required LIKE ?
+                  OR f.vehicle_anupana LIKE ?
+                  OR dg.sanskrit_name LIKE ?
+                  OR dg.therapeutic_class LIKE ?
+                  OR dg.dosha_karma LIKE ?
+                  OR dg.rasa LIKE ?
+                  OR EXISTS (
+                      SELECT 1 FROM vernacular_names vn
+                      WHERE vn.organism_id = o.organism_id
+                        AND (vn.vernacular_name LIKE ? OR vn.transliteration LIKE ?)
+                  )
+                  OR EXISTS (
+                      SELECT 1 FROM organism_compounds oc
+                      JOIN compounds c ON c.inchikey = oc.inchikey
+                      WHERE oc.organism_id = o.organism_id
+                        AND (c.preferred_name LIKE ? OR c.inchikey LIKE ?)
+                  )
+              )
+            """
+            params.extend([q] * 15)
         if tradition and tradition.lower() != "all":
             sql += " AND LOWER(f.tradition) = LOWER(?)"
             params.append(tradition.strip())
@@ -196,7 +205,7 @@ class EthnoPharmaStore:
         limit: int = 200,
     ) -> list[dict]:
         """Dedicated Ayurvedic Dravyaguna Materia Medica browser (Rasa, Guna, Virya, Vipaka, Dosha Karma, Shodhana)."""
-        q = f"%{query.strip()}%"
+        q_clean = query.strip()
         sql = """
             SELECT
                 o.organism_id,
@@ -251,22 +260,29 @@ class EthnoPharmaStore:
             FROM ayurveda_dravyaguna dg
             JOIN organisms o ON o.organism_id = dg.organism_id
             JOIN sources s ON s.source_id = dg.source_id
-            LEFT JOIN vernacular_names vn ON vn.organism_id = o.organism_id
-            WHERE (
-                ? = '%%'
-                OR dg.sanskrit_name LIKE ?
-                OR o.scientific_name LIKE ?
-                OR dg.rasa LIKE ?
-                OR dg.guna LIKE ?
-                OR dg.dosha_karma LIKE ?
-                OR dg.therapeutic_class LIKE ?
-                OR dg.api_reference LIKE ?
-                OR vn.vernacular_name LIKE ?
-                OR vn.transliteration LIKE ?
-                OR o.description LIKE ?
-            )
+            WHERE 1 = 1
         """
-        params: list[Any] = [q] * 11
+        params: list[Any] = []
+        if q_clean:
+            q = f"%{q_clean}%"
+            sql += """
+              AND (
+                  dg.sanskrit_name LIKE ?
+                  OR o.scientific_name LIKE ?
+                  OR dg.rasa LIKE ?
+                  OR dg.guna LIKE ?
+                  OR dg.dosha_karma LIKE ?
+                  OR dg.therapeutic_class LIKE ?
+                  OR dg.api_reference LIKE ?
+                  OR o.description LIKE ?
+                  OR EXISTS (
+                      SELECT 1 FROM vernacular_names vn
+                      WHERE vn.organism_id = o.organism_id
+                        AND (vn.vernacular_name LIKE ? OR vn.transliteration LIKE ?)
+                  )
+              )
+            """
+            params.extend([q] * 10)
         if therapeutic_class and therapeutic_class.lower() != "all":
             sql += " AND LOWER(COALESCE(dg.therapeutic_class, '')) LIKE LOWER(?)"
             params.append(f"%{therapeutic_class.strip()}%")
@@ -279,7 +295,7 @@ class EthnoPharmaStore:
         if shodhana_only:
             sql += " AND dg.shodhana_required = 1"
 
-        sql += " GROUP BY o.organism_id ORDER BY dg.shodhana_required DESC, dg.sanskrit_name LIMIT ?"
+        sql += " ORDER BY dg.shodhana_required DESC, dg.sanskrit_name LIMIT ?"
         params.append(int(limit))
         rank_map = {4: "critical_toxic_raw", 3: "high", 2: "moderate", 1: "low"}
         with self._connect() as conn:
@@ -356,7 +372,7 @@ class EthnoPharmaStore:
         all multilingual vernacular translations alongside each tradition's distinct preparation
         and therapeutic function to surface cross-cultural validation and repurposing hypotheses.
         """
-        q = f"%{query.strip()}%"
+        q_clean = query.strip()
         sql = """
             SELECT
                 o.organism_id,
@@ -369,28 +385,40 @@ class EthnoPharmaStore:
                 GROUP_CONCAT(DISTINCT f.tradition) AS traditions
             FROM organisms o
             JOIN formulations f ON f.organism_id = o.organism_id
-            LEFT JOIN vernacular_names vn ON vn.organism_id = o.organism_id
-            LEFT JOIN organism_compounds oc ON oc.organism_id = o.organism_id
-            LEFT JOIN compounds c ON c.inchikey = oc.inchikey
-            WHERE (
-                ? = '%%'
-                OR o.scientific_name LIKE ?
-                OR o.description LIKE ?
-                OR f.tradition LIKE ?
-                OR f.name LIKE ?
-                OR f.traditional_indication LIKE ?
-                OR f.modern_symptom_mapping LIKE ?
-                OR vn.vernacular_name LIKE ?
-                OR vn.transliteration LIKE ?
-                OR vn.language LIKE ?
-                OR c.preferred_name LIKE ?
-            )
+            WHERE 1 = 1
+        """
+        params: list[Any] = []
+        if q_clean:
+            q = f"%{q_clean}%"
+            sql += """
+              AND (
+                  o.scientific_name LIKE ?
+                  OR o.description LIKE ?
+                  OR EXISTS (
+                      SELECT 1 FROM formulations f2
+                      WHERE f2.organism_id = o.organism_id
+                        AND (f2.tradition LIKE ? OR f2.name LIKE ? OR f2.traditional_indication LIKE ? OR f2.modern_symptom_mapping LIKE ?)
+                  )
+                  OR EXISTS (
+                      SELECT 1 FROM vernacular_names vn
+                      WHERE vn.organism_id = o.organism_id
+                        AND (vn.vernacular_name LIKE ? OR vn.transliteration LIKE ? OR vn.language LIKE ?)
+                  )
+                  OR EXISTS (
+                      SELECT 1 FROM organism_compounds oc
+                      JOIN compounds c ON c.inchikey = oc.inchikey
+                      WHERE oc.organism_id = o.organism_id AND c.preferred_name LIKE ?
+                  )
+              )
+            """
+            params.extend([q] * 10)
+        sql += """
             GROUP BY o.organism_id, o.scientific_name, o.kingdom, o.family, o.conservation_status, o.description
             HAVING COUNT(DISTINCT f.tradition) >= ?
             ORDER BY tradition_count DESC, o.scientific_name
             LIMIT ?
         """
-        params: list[Any] = [q] * 11 + [int(min_traditions), int(limit)]
+        params.extend([int(min_traditions), int(limit)])
         with self._connect() as conn:
             base_rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
             results = []

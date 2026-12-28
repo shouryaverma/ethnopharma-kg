@@ -127,7 +127,7 @@
 
   async function getRemedies(paramsObj) {
     const db = await getDb();
-    const q = `%${(paramsObj.q || "").trim()}%`;
+    const qClean = (paramsObj.q || "").trim();
     const tradition = paramsObj.tradition || "all";
     const safety = paramsObj.safety || "all";
     const kingdom = paramsObj.kingdom || "all";
@@ -135,7 +135,7 @@
     const limit = Number(paramsObj.limit || 250);
 
     let sql = `
-      SELECT DISTINCT
+      SELECT
         f.formulation_id,
         f.name AS formulation_name,
         f.tradition,
@@ -200,29 +200,39 @@
       JOIN organisms o ON o.organism_id = f.organism_id
       JOIN sources s ON s.source_id = f.source_id
       LEFT JOIN ayurveda_dravyaguna dg ON dg.organism_id = o.organism_id
-      LEFT JOIN vernacular_names vn ON vn.organism_id = o.organism_id
-      LEFT JOIN organism_compounds oc ON oc.organism_id = o.organism_id
-      LEFT JOIN compounds c ON c.inchikey = oc.inchikey
-      WHERE (
-        ? = '%%'
-        OR o.scientific_name LIKE ?
-        OR f.name LIKE ?
-        OR f.traditional_indication LIKE ?
-        OR f.modern_symptom_mapping LIKE ?
-        OR f.preparation_method LIKE ?
-        OR f.processing_required LIKE ?
-        OR f.vehicle_anupana LIKE ?
-        OR vn.vernacular_name LIKE ?
-        OR vn.transliteration LIKE ?
-        OR c.preferred_name LIKE ?
-        OR c.inchikey LIKE ?
-        OR dg.sanskrit_name LIKE ?
-        OR dg.therapeutic_class LIKE ?
-        OR dg.dosha_karma LIKE ?
-        OR dg.rasa LIKE ?
-      )
+      WHERE 1 = 1
     `;
-    const params = Array(16).fill(q);
+    const params = [];
+    if (qClean) {
+      const q = `%${qClean}%`;
+      sql += `
+        AND (
+          o.scientific_name LIKE ?
+          OR f.name LIKE ?
+          OR f.traditional_indication LIKE ?
+          OR f.modern_symptom_mapping LIKE ?
+          OR f.preparation_method LIKE ?
+          OR f.processing_required LIKE ?
+          OR f.vehicle_anupana LIKE ?
+          OR dg.sanskrit_name LIKE ?
+          OR dg.therapeutic_class LIKE ?
+          OR dg.dosha_karma LIKE ?
+          OR dg.rasa LIKE ?
+          OR EXISTS (
+            SELECT 1 FROM vernacular_names vn
+            WHERE vn.organism_id = o.organism_id
+              AND (vn.vernacular_name LIKE ? OR vn.transliteration LIKE ?)
+          )
+          OR EXISTS (
+            SELECT 1 FROM organism_compounds oc
+            JOIN compounds c ON c.inchikey = oc.inchikey
+            WHERE oc.organism_id = o.organism_id
+              AND (c.preferred_name LIKE ? OR c.inchikey LIKE ?)
+          )
+        )
+      `;
+      params.push(...Array(15).fill(q));
+    }
     if (tradition && tradition.toLowerCase() !== "all") {
       sql += " AND LOWER(f.tradition) = LOWER(?)";
       params.push(tradition.trim());
@@ -247,7 +257,7 @@
 
   async function getAyurveda(paramsObj) {
     const db = await getDb();
-    const q = `%${(paramsObj.q || "").trim()}%`;
+    const qClean = (paramsObj.q || "").trim();
     const therapeuticClass = paramsObj.therapeutic_class || "all";
     const virya = paramsObj.virya || "all";
     const dosha = paramsObj.dosha || "all";
@@ -308,22 +318,30 @@
       FROM ayurveda_dravyaguna dg
       JOIN organisms o ON o.organism_id = dg.organism_id
       JOIN sources s ON s.source_id = dg.source_id
-      LEFT JOIN vernacular_names vn ON vn.organism_id = o.organism_id
-      WHERE (
-        ? = '%%'
-        OR dg.sanskrit_name LIKE ?
-        OR o.scientific_name LIKE ?
-        OR dg.rasa LIKE ?
-        OR dg.guna LIKE ?
-        OR dg.dosha_karma LIKE ?
-        OR dg.therapeutic_class LIKE ?
-        OR dg.api_reference LIKE ?
-        OR vn.vernacular_name LIKE ?
-        OR vn.transliteration LIKE ?
-        OR o.description LIKE ?
-      )
+      WHERE 1 = 1
     `;
-    const params = Array(11).fill(q);
+    const params = [];
+    if (qClean) {
+      const q = `%${qClean}%`;
+      sql += `
+        AND (
+          dg.sanskrit_name LIKE ?
+          OR o.scientific_name LIKE ?
+          OR dg.rasa LIKE ?
+          OR dg.guna LIKE ?
+          OR dg.dosha_karma LIKE ?
+          OR dg.therapeutic_class LIKE ?
+          OR dg.api_reference LIKE ?
+          OR o.description LIKE ?
+          OR EXISTS (
+            SELECT 1 FROM vernacular_names vn
+            WHERE vn.organism_id = o.organism_id
+              AND (vn.vernacular_name LIKE ? OR vn.transliteration LIKE ?)
+          )
+        )
+      `;
+      params.push(...Array(10).fill(q));
+    }
     if (therapeuticClass && therapeuticClass.toLowerCase() !== "all") {
       sql += " AND LOWER(COALESCE(dg.therapeutic_class, '')) LIKE LOWER(?)";
       params.push(`%${therapeuticClass.trim()}%`);
@@ -339,7 +357,7 @@
     if (shodhanaOnly) {
       sql += " AND dg.shodhana_required = 1";
     }
-    sql += " GROUP BY o.organism_id ORDER BY dg.shodhana_required DESC, dg.sanskrit_name LIMIT ?";
+    sql += " ORDER BY dg.shodhana_required DESC, dg.sanskrit_name LIMIT ?";
     params.push(limit);
 
     const rankMap = { 4: "critical_toxic_raw", 3: "high", 2: "moderate", 1: "low" };
@@ -353,13 +371,11 @@
 
   async function getCrossCultural(paramsObj) {
     const db = await getDb();
-    const q = `%${(paramsObj.q || "").trim()}%`;
+    const qClean = (paramsObj.q || "").trim();
     const minTraditions = Number(paramsObj.min_traditions || 2);
     const limit = Number(paramsObj.limit || 120);
 
-    const baseRows = queryAll(
-      db,
-      `
+    let sql = `
       SELECT
         o.organism_id,
         o.scientific_name,
@@ -371,29 +387,43 @@
         GROUP_CONCAT(DISTINCT f.tradition) AS traditions
       FROM organisms o
       JOIN formulations f ON f.organism_id = o.organism_id
-      LEFT JOIN vernacular_names vn ON vn.organism_id = o.organism_id
-      LEFT JOIN organism_compounds oc ON oc.organism_id = o.organism_id
-      LEFT JOIN compounds c ON c.inchikey = oc.inchikey
-      WHERE (
-        ? = '%%'
-        OR o.scientific_name LIKE ?
-        OR o.description LIKE ?
-        OR f.tradition LIKE ?
-        OR f.name LIKE ?
-        OR f.traditional_indication LIKE ?
-        OR f.modern_symptom_mapping LIKE ?
-        OR vn.vernacular_name LIKE ?
-        OR vn.transliteration LIKE ?
-        OR vn.language LIKE ?
-        OR c.preferred_name LIKE ?
-      )
+      WHERE 1 = 1
+    `;
+    const params = [];
+    if (qClean) {
+      const q = `%${qClean}%`;
+      sql += `
+        AND (
+          o.scientific_name LIKE ?
+          OR o.description LIKE ?
+          OR EXISTS (
+            SELECT 1 FROM formulations f2
+            WHERE f2.organism_id = o.organism_id
+              AND (f2.tradition LIKE ? OR f2.name LIKE ? OR f2.traditional_indication LIKE ? OR f2.modern_symptom_mapping LIKE ?)
+          )
+          OR EXISTS (
+            SELECT 1 FROM vernacular_names vn
+            WHERE vn.organism_id = o.organism_id
+              AND (vn.vernacular_name LIKE ? OR vn.transliteration LIKE ? OR vn.language LIKE ?)
+          )
+          OR EXISTS (
+            SELECT 1 FROM organism_compounds oc
+            JOIN compounds c ON c.inchikey = oc.inchikey
+            WHERE oc.organism_id = o.organism_id AND c.preferred_name LIKE ?
+          )
+        )
+      `;
+      params.push(...Array(10).fill(q));
+    }
+    sql += `
       GROUP BY o.organism_id, o.scientific_name, o.kingdom, o.family, o.conservation_status, o.description
       HAVING COUNT(DISTINCT f.tradition) >= ?
       ORDER BY tradition_count DESC, o.scientific_name
       LIMIT ?
-      `,
-      [...Array(11).fill(q), minTraditions, limit]
-    );
+    `;
+    params.push(minTraditions, limit);
+
+    const baseRows = queryAll(db, sql, params);
 
     const results = baseRows.map((row) => {
       const oid = row.organism_id;

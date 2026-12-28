@@ -154,12 +154,14 @@ CREATE TABLE IF NOT EXISTS target_diseases (
 
 CREATE INDEX IF NOT EXISTS idx_vernacular_name ON vernacular_names(vernacular_name);
 CREATE INDEX IF NOT EXISTS idx_vernacular_tradition ON vernacular_names(tradition);
+CREATE INDEX IF NOT EXISTS idx_vernacular_org ON vernacular_names(organism_id);
 CREATE INDEX IF NOT EXISTS idx_dravyaguna_class ON ayurveda_dravyaguna(therapeutic_class);
 CREATE INDEX IF NOT EXISTS idx_dravyaguna_shodhana ON ayurveda_dravyaguna(shodhana_required);
 CREATE INDEX IF NOT EXISTS idx_compounds_name ON compounds(preferred_name);
 CREATE INDEX IF NOT EXISTS idx_compounds_chembl ON compounds(chembl_id);
 CREATE INDEX IF NOT EXISTS idx_org_comp_inchikey ON organism_compounds(inchikey);
 CREATE INDEX IF NOT EXISTS idx_org_comp_primary ON organism_compounds(is_primary_active);
+CREATE INDEX IF NOT EXISTS idx_org_comp_org_primary ON organism_compounds(organism_id, is_primary_active, inchikey);
 CREATE INDEX IF NOT EXISTS idx_formulations_tradition ON formulations(tradition);
 CREATE INDEX IF NOT EXISTS idx_formulations_org ON formulations(organism_id);
 CREATE INDEX IF NOT EXISTS idx_formulations_safety ON formulations(safety_severity);
