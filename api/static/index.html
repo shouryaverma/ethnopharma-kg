@@ -412,8 +412,18 @@
             <div class="lab-card-head">
               <div>
                 <h3>Grounded Natural-Language Query</h3>
-                <p class="muted">Routes through your local fine-tuned Sarvam-M language model when configured, or executes deterministic multi-term database retrieval offline.</p>
+                <p class="muted">Runs instant deterministic database retrieval by default. Enable the optional local Sarvam-M Language Model switch only when your local GPU server is running.</p>
               </div>
+            </div>
+
+            <div class="llm-mode-bar">
+              <label id="askUseLlmWrap" class="switch-pill is-disabled" title="Enable local Sarvam-M language model synthesis when the local server is running">
+                <input type="checkbox" id="askUseLlm" disabled />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Use Local Sarvam-M Language Model Synthesis</span>
+              </label>
+              <span id="llmStatusBadge" class="badge b-neutral">Checking local server status...</span>
+              <button id="llmRecheckBtn" class="btn-ghost btn-compact" type="button">Recheck Server</button>
             </div>
 
             <div class="pill-wrap" id="askSamples">
@@ -490,6 +500,7 @@ LIMIT 20;</textarea>
     <div id="drawerBody" class="drawer-body"></div>
   </aside>
 
+  <script src="/static/static_engine.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -19,7 +19,8 @@ outputs/
 *.bin
 wandb/
 
-# Large downloaded bulk archives and generated exports
+# Large downloaded bulk archives, static build outputs, and generated exports
+_site/
 *.csv.gz
 *.zip
 *.tar.gz

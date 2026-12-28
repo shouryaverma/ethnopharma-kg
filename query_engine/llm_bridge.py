@@ -95,6 +95,42 @@ class GroundedEthnoAssistant:
         self.api_key = os.getenv("LLM_API_KEY", "local-key")
         self.model = os.getenv("LLM_MODEL", "sarvamai/sarvam-m")
 
+    def check_status(self) -> dict[str, Any]:
+        """Check whether a local OpenAI-compatible language model server is configured and reachable."""
+        if not self.base_url:
+            return {
+                "configured": False,
+                "available": False,
+                "model": None,
+                "reason": "Local Sarvam-M server is not configured (running in deterministic mode).",
+            }
+        try:
+            resp = requests.get(
+                f"{self.base_url}/models",
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                timeout=1.5,
+            )
+            if resp.status_code == 200:
+                return {
+                    "configured": True,
+                    "available": True,
+                    "model": self.model,
+                    "reason": f"Connected to local Sarvam-M server ({self.model}).",
+                }
+            return {
+                "configured": True,
+                "available": False,
+                "model": self.model,
+                "reason": f"Local Sarvam-M server returned status {resp.status_code}.",
+            }
+        except requests.RequestException:
+            return {
+                "configured": True,
+                "available": False,
+                "model": self.model,
+                "reason": "Local Sarvam-M server is not running. Start Terminal 1 to enable language model synthesis.",
+            }
+
     def _call_llm(self, system_prompt: str, user_prompt: str, temperature: float = 0.0, max_tokens: int = 384) -> str:
         url = f"{self.base_url}/chat/completions"
         payload = {
@@ -394,9 +430,9 @@ class GroundedEthnoAssistant:
                 return sql, rows, "llm_text_to_sql_grounded"
             raise
 
-    def ask_stream(self, question: str) -> Iterator[dict[str, Any]]:
-        """Stream live status, verified SQL metadata/rows, and autoregressive synthesis tokens."""
-        if self.base_url:
+    def ask_stream(self, question: str, use_llm: bool = False) -> Iterator[dict[str, Any]]:
+        """Stream live status, verified SQL metadata/rows, and autoregressive synthesis tokens when use_llm is enabled."""
+        if use_llm and self.base_url:
             try:
                 yield {"type": "status", "message": "Generating read-only database query with Sarvam-M..."}
                 sql, rows, mode = self._run_grounded_sql(question)
@@ -455,9 +491,9 @@ class GroundedEthnoAssistant:
         yield {"type": "delta", "content": fallback["answer"].replace("\u2014", "; ")}
         yield {"type": "done"}
 
-    def ask(self, question: str) -> dict[str, Any]:
-        """Answer a natural-language question with deterministic database grounding."""
-        if self.base_url:
+    def ask(self, question: str, use_llm: bool = False) -> dict[str, Any]:
+        """Answer a natural-language question deterministically by default, or with local Sarvam-M when use_llm=True."""
+        if use_llm and self.base_url:
             try:
                 sql, rows, mode = self._run_grounded_sql(question)
                 compact_rows = json.dumps(rows[:15], ensure_ascii=False, separators=(",", ":"))

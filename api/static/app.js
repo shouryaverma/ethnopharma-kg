@@ -37,7 +37,67 @@ const state = {
   drawerHistory: [],
   currentDrawerEntry: null,
   askAbortController: null,
+  llmAvailable: false,
+  staticMode: document.querySelector('meta[name="ethnopharma-mode"]')?.content === "static",
 };
+
+async function apiGet(path, paramsObj = null) {
+  if (state.staticMode && window.EthnoStaticEngine) {
+    return routeStaticGet(path, paramsObj || {});
+  }
+  const qs = paramsObj ? `?${new URLSearchParams(paramsObj)}` : "";
+  try {
+    const resp = await fetch(`${path}${qs}`);
+    if (!resp.ok) {
+      if (resp.status === 404 && window.EthnoStaticEngine && !path.startsWith("/api/compound/") && !path.startsWith("/api/organism/")) {
+        state.staticMode = true;
+        return routeStaticGet(path, paramsObj || {});
+      }
+      const err = new Error(`Request failed (${resp.status})`);
+      err.status = resp.status;
+      throw err;
+    }
+    return await resp.json();
+  } catch (err) {
+    if (!err.status && window.EthnoStaticEngine) {
+      state.staticMode = true;
+      return routeStaticGet(path, paramsObj || {});
+    }
+    throw err;
+  }
+}
+
+async function routeStaticGet(path, paramsObj) {
+  const eng = window.EthnoStaticEngine;
+  if (path === "/api/stats") return eng.getStats();
+  if (path === "/api/remedies") return eng.getRemedies(paramsObj);
+  if (path === "/api/ayurveda") return eng.getAyurveda(paramsObj);
+  if (path === "/api/cross-cultural") return eng.getCrossCultural(paramsObj);
+  if (path === "/api/cross-tradition") return eng.getCrossTradition(paramsObj);
+  if (path === "/api/repurposing") return eng.getRepurposing(paramsObj);
+  if (path === "/api/llm/status") return eng.getLlmStatus();
+  if (path.startsWith("/api/compound/")) {
+    const id = decodeURIComponent(path.slice("/api/compound/".length));
+    const res = await eng.getCompound(id);
+    if (!res) {
+      const err = new Error("Compound not found");
+      err.status = 404;
+      throw err;
+    }
+    return res;
+  }
+  if (path.startsWith("/api/organism/")) {
+    const id = decodeURIComponent(path.slice("/api/organism/".length));
+    const res = await eng.getOrganism(id);
+    if (!res) {
+      const err = new Error("Organism not found");
+      err.status = 404;
+      throw err;
+    }
+    return res;
+  }
+  throw new Error(`Unsupported static path: ${path}`);
+}
 
 function cleanText(value) {
   if (value === null || value === undefined) return "";
@@ -167,8 +227,51 @@ function renderTraditionPills(traditions, counts, totalFormulations) {
     .join("");
 }
 
+async function loadLlmStatus() {
+  const checkbox = document.getElementById("askUseLlm");
+  const wrap = document.getElementById("askUseLlmWrap");
+  const badge = document.getElementById("llmStatusBadge");
+  const recheckBtn = document.getElementById("llmRecheckBtn");
+
+  badge.className = "badge b-neutral";
+  badge.textContent = "Checking local server status...";
+
+  let info;
+  try {
+    info = await apiGet("/api/llm/status");
+  } catch (_) {
+    info = { available: false, static_mode: state.staticMode, reason: "Local Sarvam-M server is not reachable." };
+  }
+
+  state.llmAvailable = Boolean(info && info.available && !state.staticMode);
+  checkbox.disabled = !state.llmAvailable;
+  wrap.classList.toggle("is-disabled", !state.llmAvailable);
+
+  if (!state.llmAvailable) {
+    checkbox.checked = false;
+  }
+
+  if (state.staticMode || info.static_mode) {
+    badge.className = "badge b-neutral";
+    badge.textContent = "Static Browser Mode: Deterministic Retrieval Only";
+    recheckBtn.classList.add("hidden");
+  } else if (state.llmAvailable) {
+    badge.className = "badge b-low";
+    badge.textContent = `Local Sarvam-M Ready (${cleanText(info.model || "ethnopharma")})`;
+    recheckBtn.classList.remove("hidden");
+  } else {
+    badge.className = "badge b-neutral";
+    badge.textContent = "Local Sarvam-M Offline: Deterministic Retrieval Only";
+    recheckBtn.classList.remove("hidden");
+  }
+  wrap.title = cleanText(info.reason || "");
+}
+
 async function loadStats() {
-  const s = await (await fetch("/api/stats")).json();
+  if (state.staticMode) {
+    document.getElementById("remedyMeta").textContent = "Loading Knowledge Graph database into browser...";
+  }
+  const s = await apiGet("/api/stats");
   document.getElementById("mOrganisms").textContent = (s.organisms ?? 0).toLocaleString();
   document.getElementById("mCompounds").textContent = (s.compounds ?? 0).toLocaleString();
   document.getElementById("mTargets").textContent = (s.protein_targets ?? 0).toLocaleString();
@@ -197,14 +300,13 @@ function updateRemedyResetVisibility() {
 
 async function loadRemedies() {
   updateRemedyResetVisibility();
-  const params = new URLSearchParams({
+  const data = await apiGet("/api/remedies", {
     q: document.getElementById("remedyQ").value,
     tradition: state.selectedTradition,
     safety: document.getElementById("safetySelect").value,
     kingdom: state.selectedKingdom,
     shodhana_only: document.getElementById("shodhanaToggle").checked ? "true" : "false",
   });
-  const data = await (await fetch(`/api/remedies?${params}`)).json();
   document.getElementById("remedyMeta").textContent = `Showing ${data.count} provenance-backed formulation${data.count === 1 ? "" : "s"}`;
   const el = document.getElementById("remedyResults");
 
@@ -313,14 +415,13 @@ function updateAyurResetVisibility() {
 
 async function loadAyurveda() {
   updateAyurResetVisibility();
-  const params = new URLSearchParams({
+  const data = await apiGet("/api/ayurveda", {
     q: document.getElementById("ayurQ").value,
     therapeutic_class: state.selectedAyurClass,
     virya: state.selectedAyurVirya,
     dosha: document.getElementById("ayurDosha").value,
     shodhana_only: document.getElementById("ayurShodhana").checked ? "true" : "false",
   });
-  const data = await (await fetch(`/api/ayurveda?${params}`)).json();
   document.getElementById("ayurMeta").textContent = `Showing ${data.count} Ayurveda Dravyaguna monograph${data.count === 1 ? "" : "s"}`;
   const el = document.getElementById("ayurResults");
 
@@ -375,11 +476,10 @@ async function loadAyurveda() {
 /* ==================== TAB 3: CROSS-CULTURAL CONCORDANCE ==================== */
 async function loadConcordance() {
   const qVal = document.getElementById("ccQ").value;
-  const params = new URLSearchParams({
+  const data = await apiGet("/api/cross-cultural", {
     q: qVal,
     min_traditions: document.getElementById("ccMinTrad").value,
   });
-  const data = await (await fetch(`/api/cross-cultural?${params}`)).json();
   document.getElementById("ccMeta").textContent = `Showing ${data.count} species cross-referenced across multiple medical traditions`;
   const el = document.getElementById("ccResults");
 
@@ -449,12 +549,11 @@ async function loadConcordance() {
 
 /* ==================== TAB 4: CROSS-TRADITION MOLECULES ==================== */
 async function loadCross() {
-  const params = new URLSearchParams({
+  const data = await apiGet("/api/cross-tradition", {
     q: document.getElementById("crossQ").value,
     min_traditions: document.getElementById("crossMinTrad").value,
     primary_only: document.getElementById("crossPrimaryOnly").checked ? "true" : "false",
   });
-  const data = await (await fetch(`/api/cross-tradition?${params}`)).json();
   document.getElementById("crossMeta").textContent = `Showing ${data.count} canonical molecule${data.count === 1 ? "" : "s"} shared across medical traditions`;
   const el = document.getElementById("crossResults");
 
@@ -499,12 +598,11 @@ async function loadCross() {
 async function loadRepurposing() {
   const scoreVal = document.getElementById("repScore").value;
   document.getElementById("repScoreVal").textContent = Number(scoreVal).toFixed(2);
-  const params = new URLSearchParams({
+  const data = await apiGet("/api/repurposing", {
     q: document.getElementById("repQ").value,
     min_score: scoreVal,
     primary_only: document.getElementById("repPrimaryOnly").checked ? "true" : "false",
   });
-  const data = await (await fetch(`/api/repurposing?${params}`)).json();
   document.getElementById("repMeta").textContent = `Showing ${data.count} target-validated repurposing pathway${data.count === 1 ? "" : "s"}`;
   const el = document.getElementById("repResults");
 
@@ -628,13 +726,35 @@ async function runAsk() {
   const sqlWrap = document.getElementById("askSqlWrap");
   const rowsWrap = document.getElementById("askRowsWrap");
 
+  const useLlmCheckbox = document.getElementById("askUseLlm");
+  const useLlm = Boolean(useLlmCheckbox && useLlmCheckbox.checked && state.llmAvailable && !state.staticMode);
+
   let accumulatedText = "";
 
   try {
+    if (state.staticMode && window.EthnoStaticEngine) {
+      statusText.textContent = "Executing deterministic browser database retrieval...";
+      const res = await window.EthnoStaticEngine.runDeterministicAsk(question);
+      badgesEl.innerHTML = `
+        <span class="badge b-trad">${esc(modeLabel(res.mode))}</span>
+        <span class="badge b-neutral">${res.row_count} row${res.row_count === 1 ? "" : "s"} returned</span>
+      `;
+      sqlWrap.innerHTML = `
+        <details class="sql-details">
+          <summary>Inspect Executed Read-Only Database Query</summary>
+          <pre>${esc(res.executed_sql)}</pre>
+        </details>
+      `;
+      rowsWrap.innerHTML = renderRowsTable(res.rows);
+      statusWrap.classList.add("hidden");
+      answerEl.innerHTML = renderStreamMarkdown(res.answer, false);
+      return;
+    }
+
     const resp = await fetch("/api/ask/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, use_llm: useLlm }),
       signal: controller.signal,
     });
     if (!resp.ok || !resp.body) {
@@ -725,6 +845,17 @@ async function runSQL() {
   const status = document.getElementById("sqlStatus");
   const out = document.getElementById("sqlOutput");
   status.textContent = "Executing read-only query...";
+  if (state.staticMode && window.EthnoStaticEngine) {
+    try {
+      const data = await window.EthnoStaticEngine.runReadOnlySql(sql);
+      status.textContent = `${data.count} row${data.count === 1 ? "" : "s"} returned`;
+      out.innerHTML = renderRowsTable(data.rows);
+    } catch (err) {
+      status.textContent = "Blocked or Error";
+      out.innerHTML = `<div class="alert-box danger">${esc(err.message || "Query execution error")}</div>`;
+    }
+    return;
+  }
   const resp = await fetch("/api/sql", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -764,12 +895,13 @@ async function openCompoundDossier(identifier, pushHistory = true) {
   state.currentDrawerEntry = { type: "compound", id: identifier };
   renderDrawer("Compound Provenance Dossier", identifier, `<p class="muted">Loading provenance dossier...</p>`);
 
-  const resp = await fetch(`/api/compound/${encodeURIComponent(identifier)}`);
-  if (!resp.ok) {
+  let d;
+  try {
+    d = await apiGet(`/api/compound/${encodeURIComponent(identifier)}`);
+  } catch (_) {
     renderDrawer("Compound Provenance Dossier", identifier, `<div class="empty-state">Compound not found.</div>`);
     return;
   }
-  const d = await resp.json();
   const c = d.compound;
   const links = [];
   if (c.pubchem_cid) {
@@ -861,12 +993,13 @@ async function openOrganismDossier(identifier, pushHistory = true) {
   state.currentDrawerEntry = { type: "organism", id: identifier };
   renderDrawer("Organism Monograph", identifier, `<p class="muted">Loading organism monograph...</p>`);
 
-  const resp = await fetch(`/api/organism/${encodeURIComponent(identifier)}`);
-  if (!resp.ok) {
+  let d;
+  try {
+    d = await apiGet(`/api/organism/${encodeURIComponent(identifier)}`);
+  } catch (_) {
     renderDrawer("Organism Monograph", identifier, `<div class="empty-state">Organism not found.</div>`);
     return;
   }
-  const d = await resp.json();
   const o = d.organism;
   const dg = d.ayurveda_dravyaguna;
 
@@ -968,8 +1101,10 @@ function switchTab(tabId) {
 
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
-  loadStats();
+  loadStats().then(() => loadLlmStatus());
   switchTab("remedies");
+
+  document.getElementById("llmRecheckBtn").addEventListener("click", loadLlmStatus);
 
   // Sidebar navigation and coverage stat shortcuts
   document.querySelectorAll(".nav-item").forEach((btn) => {

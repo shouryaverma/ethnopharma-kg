@@ -7,7 +7,8 @@ Instead of asking language model weights to memorize herbs, dosages, and active 
 1. **Deterministic Knowledge Graph Core:** SQLite by default (with PostgreSQL 16 and Neo4j 5 exporters) storing organisms across all four kingdoms (`plant`, `fungus`, `animal`, `mineral`), multilingual vernacular translations, **Ayurveda Dravyaguna monographs** (*Rasa, Guna, Virya, Vipaka, Dosha Karma, Shodhana*, Ayurvedic Pharmacopoeia of India volume references), classical formulations across twelve full-name medical traditions, canonical molecules unified by **Standard International Chemical Identifier Key**, UniProt protein targets, and modern disease associations.
 2. **Cross-Cultural Translation and Function Concordance:** Search any organism by its name in Sanskrit, Hindi, Mandarin, Pinyin, Zulu, Yoruba, Māori, Hawaiian, Quechua, Urdu, Tibetan, Japanese, or English to view every culture's translated names, preparation methods, and converging or diverging therapeutic indications for the exact same species.
 3. **Modern Local Web Explorer:** Responsive sidebar interface with zero horizontal scrolling, light mode and neutral-gray dark mode with subtle green accents, one-click medical tradition filtering, interactive slide-over Compound and Organism Dossiers, a read-only database query sandbox, and live autoregressive token streaming for natural-language queries.
-4. **Grounded Language Model Bridge with Autoregressive Streaming:** Translates natural language into read-only SQLite `SELECT` queries (enforced by operating-system read-only mode, a mutating-keyword blocklist, and a three-second timeout), displays verified rows immediately, and streams grounded citations live token by token from your local fine-tuned `sarvamai/sarvam-m` LoRA server (with automatic deterministic fallback if no language model is running).
+4. **Grounded Language Model Bridge with Optional Toggle and Autoregressive Streaming:** Runs instant deterministic database retrieval by default (**Sarvam-M Language Model toggle is OFF by default** and stays locked unless your local Sarvam-M GPU server is running on port `8001`). When enabled locally, translates natural language into read-only SQLite `SELECT` queries (enforced by operating-system read-only mode, a mutating-keyword blocklist, and a three-second timeout), displays verified rows immediately, and streams grounded citations live token by token.
+5. **Static GitHub Pages (`github.io`) Hosting:** Includes a client-side WebAssembly SQLite (`sql.js`) engine ([api/static/static_engine.js](api/static/static_engine.js)), static site builder ([scripts/build_static_site.py](scripts/build_static_site.py)), and GitHub Actions workflow ([.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)) so the full deterministic Web Explorer (all 7,487 molecules, 200 formulations, Cross-Cultural Concordance, Target Repurposing, and Read-Only Database Query Sandbox) runs directly in any browser on GitHub Pages with zero backend server.
 
 ---
 
@@ -209,7 +210,27 @@ cd ethnopharma-kg
 .venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000**, click **Query and Database Sandbox**, and ask any grounded question in English or Hindi to see verified SQL rows appear immediately while Sarvam-M autoregressively types the cited answer.
+Open **http://127.0.0.1:8000**, click **Query and Database Sandbox**, flip **Use Local Sarvam-M Language Model Synthesis** ON (it defaults to OFF for instant deterministic queries and automatically unlocks when port `8001` is detected), and ask any grounded question in English or Hindi to see verified SQL rows appear immediately while Sarvam-M autoregressively types the cited answer.
+
+---
+
+## Host the Deterministic Web Explorer on GitHub Pages (`github.io`)
+
+You can publish the entire deterministic Web Explorer as a static GitHub Pages website with zero backend server. The browser loads `data/ethnopharma.db` (~7.8 MB raw, ~2.1 MB gzipped) directly into in-browser WebAssembly SQLite (`sql.js`), supporting all six views (including live Read-Only Database Queries) while locking the Sarvam-M Language Model switch OFF.
+
+### Option 1: Automatic GitHub Actions Deployment (Recommended)
+1. Push this repository to GitHub (`main` branch).
+2. Open your repository on GitHub and go to **Settings -> Pages**.
+3. Under **Build and deployment -> Source**, select **GitHub Actions**.
+4. Push any commit to `main` (or run **Actions -> Deploy Deterministic Web Explorer to GitHub Pages -> Run workflow**).
+5. Your live deterministic site will be published automatically at `https://<your-username>.github.io/<your-repo-name>/`.
+
+### Option 2: Preview the Static Build Locally
+```bash
+python scripts/build_static_site.py --out _site
+python -m http.server --directory _site 8080
+```
+Then open **http://127.0.0.1:8080** in your browser to test the 100% static WebAssembly SQLite version locally.
 
 ---
 

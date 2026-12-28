@@ -39,6 +39,7 @@ if STATIC_DIR.exists():
 
 class AskRequest(BaseModel):
     question: str
+    use_llm: bool = False
 
 
 class SQLRequest(BaseModel):
@@ -154,15 +155,20 @@ def api_organism(identifier: str):
     return dossier
 
 
+@app.get("/api/llm/status")
+def api_llm_status():
+    return assistant.check_status()
+
+
 @app.post("/api/ask")
 def api_ask(req: AskRequest):
-    return assistant.ask(req.question)
+    return assistant.ask(req.question, use_llm=req.use_llm)
 
 
 @app.post("/api/ask/stream")
 def api_ask_stream(req: AskRequest):
     def _event_stream():
-        for event in assistant.ask_stream(req.question):
+        for event in assistant.ask_stream(req.question, use_llm=req.use_llm):
             yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(

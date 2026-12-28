@@ -81,7 +81,9 @@ class TestEthnoPharmaKG(unittest.TestCase):
             "api/static/index.html",
             "api/static/styles.css",
             "api/static/app.js",
+            "api/static/static_engine.js",
             "api/main.py",
+            "scripts/build_static_site.py",
             "data/seed_ethnopharma.json",
             "training/build_training_dataset.py",
             "README.md",
@@ -331,7 +333,13 @@ class TestEthnoPharmaKG(unittest.TestCase):
             "_call_llm",
             return_value="```sql\nSELECT sanskrit_name FROM ayurveda_dravyaguna WHERE sanskrit_name = 'Brahmi';\n```",
         ), patch("query_engine.llm_bridge.requests.post", return_value=_MockSSEResponse(mock_sse)):
-            streamed = list(stream_assistant.ask_stream("Tell me about Brahmi"))
+            # Default use_llm=False must stay instant deterministic even when base_url is configured
+            default_events = list(stream_assistant.ask_stream("Tell me about Brahmi"))
+            default_meta = next(e for e in default_events if e["type"] == "meta")
+            self.assertEqual(default_meta["mode"], "deterministic_db_only")
+
+            # Explicit use_llm=True runs live autoregressive streaming
+            streamed = list(stream_assistant.ask_stream("Tell me about Brahmi", use_llm=True))
 
         types = [e["type"] for e in streamed]
         self.assertIn("status", types)
@@ -357,6 +365,29 @@ class TestEthnoPharmaKG(unittest.TestCase):
             "Show verified clinical safety data for Martian blue moss in Ayurveda."
         )
         self.assertIsNone(rescued_fictional)
+
+    def test_llm_status_and_static_site_builder(self):
+        client = TestClient(app)
+        status_resp = client.get("/api/llm/status")
+        self.assertEqual(status_resp.status_code, 200)
+        body = status_resp.json()
+        self.assertIn("available", body)
+        self.assertIn("configured", body)
+
+        from scripts.build_static_site import build_static_site
+
+        out_dir = Path(self.tmpdir.name) / "gh_pages_site"
+        build_static_site(out_dir, db_path=self.db_path)
+        self.assertTrue((out_dir / ".nojekyll").exists())
+        self.assertTrue((out_dir / "data" / "ethnopharma.db").exists())
+        self.assertTrue((out_dir / "static_engine.js").exists())
+        built_html = (out_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn('content="static"', built_html)
+        self.assertIn('src="./static_engine.js"', built_html)
+        self.assertIn('src="./app.js"', built_html)
+        self.assertNotIn("/static/", built_html)
+        self.assertNotIn('href="/docs"', built_html)
+        self.assertNotIn("\u2014", built_html)
 
     def test_fastapi_endpoints_and_ui(self):
         client = TestClient(app)

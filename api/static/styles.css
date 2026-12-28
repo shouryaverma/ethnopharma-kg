@@ -695,6 +695,24 @@ textarea {
 .switch-pill input:checked + .switch-track::after {
   transform: translateX(14px);
 }
+.switch-pill.is-disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.llm-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.btn-compact {
+  padding: 6px 11px;
+  font-size: 0.76rem;
+  border-radius: 8px;
+}
 
 /* Slider */
 .range-shell {
