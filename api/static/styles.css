@@ -182,10 +182,6 @@ body {
   color: var(--muted);
 }
 
-.mobile-only {
-  display: none;
-}
-
 /* Vertical Navigation List (Zero Horizontal Scroll) */
 .nav-list {
   display: flex;
@@ -1547,13 +1543,19 @@ tr:last-child td {
     gap: 12px;
   }
 
-  .mobile-only {
-    display: grid;
+  .sidebar-stats {
+    display: none;
   }
 
-  .sidebar-stats,
   .sidebar-footer {
-    display: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sidebar-footer .sidebar-action-btn,
+  .sidebar-footer .sidebar-action-link {
+    width: auto;
+    flex: 1 1 180px;
   }
 
   /* Clean wrapped navigation grid on tablet and mobile: NEVER horizontal scroll */

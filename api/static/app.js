@@ -206,7 +206,6 @@ function initTheme() {
     applyTheme(cur === "dark" ? "light" : "dark");
   };
   document.getElementById("themeToggle").addEventListener("click", toggle);
-  document.getElementById("themeToggleMobile").addEventListener("click", toggle);
 }
 
 /* ==================== STATISTICS AND TRADITION PILLS ==================== */

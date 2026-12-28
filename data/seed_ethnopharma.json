@@ -251,6 +251,60 @@
       "publication_year": 2023,
       "license": "Academic Open Reference",
       "notes": "Comparative studies cross-validating shared medicinal plant species across Indian, Chinese, Unani, African, Australian, New Zealand, and Pacific Island healing systems."
+    },
+    {
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "title": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory Conservation Commission)",
+      "source_type": "pharmacopoeia",
+      "url_or_doi": "ISBN:9780858980471",
+      "publication_year": 1988,
+      "license": null,
+      "notes": null
+    },
+    {
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "title": "Australian Medicinal Plants: A Complete Guide to Identification and Usage (Erich V. Lassak and Tara McCarthy)",
+      "source_type": "classical_text",
+      "url_or_doi": "ISBN:9781877069833",
+      "publication_year": 2011,
+      "license": null,
+      "notes": null
+    },
+    {
+      "source_id": "SRC_YAEGL_MACQUARIE",
+      "title": "Yaegl Aboriginal Community and Macquarie University Indigenous Bioresources Research Group Ethnobotanical Compendium (Packer, Jamie, and Vemulpad, Journal of Ethnopharmacology)",
+      "source_type": "peer_reviewed_paper",
+      "url_or_doi": "10.1016/j.jep.2011.09.044",
+      "publication_year": 2012,
+      "license": null,
+      "notes": null
+    },
+    {
+      "source_id": "SRC_EREMOPHILA_UNISA",
+      "title": "Ethnopharmacology and Phytochemistry of Australian Eremophila and Pterocaulon Medicinal Plants (University of South Australia, Journal of Ethnopharmacology)",
+      "source_type": "peer_reviewed_paper",
+      "url_or_doi": "10.1016/j.jep.2013.06.038",
+      "publication_year": 2013,
+      "license": null,
+      "notes": null
+    },
+    {
+      "source_id": "SRC_AUSTRALIAN_TOXICOLOGY",
+      "title": "Aboriginal Detoxification Chemistry and Toxicology of Australian Native Cycads and Alkaloid Flora (Australian Museum and Journal of Ethnopharmacology)",
+      "source_type": "peer_reviewed_paper",
+      "url_or_doi": "https://australian.museum/learn/cultures/atsi-collection/bush-tucker/",
+      "publication_year": 2021,
+      "license": null,
+      "notes": null
+    },
+    {
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY",
+      "title": "Australian Aboriginal Zootherapy, Emu Oil Pharmacology, and Native Stingless Bee Sugarbag Microbiology (University of Queensland and University of Sydney)",
+      "source_type": "peer_reviewed_paper",
+      "url_or_doi": "10.1038/s41598-020-68940-0",
+      "publication_year": 2020,
+      "license": null,
+      "notes": null
     }
   ],
   "organisms": [
@@ -2358,6 +2412,447 @@
       ],
       "conservation_status": "Widely Cultivated",
       "description": "Niu (Coconut; Narikela in Ayurveda); foundational Tree of Life across Oceania and coastal India providing sterile rehydration water, lauric acid antimicrobial oil, and burn dressings."
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_ALTERNIFOLIA",
+      "scientific_name": "Eremophila alternifolia",
+      "kingdom": "plant",
+      "family": "Scrophulariaceae",
+      "native_regions": [
+        "Central Australia",
+        "South Australia",
+        "Western Australia",
+        "Northern Territory"
+      ],
+      "conservation_status": "Least Concern (Arid Australia Endemic)",
+      "description": "Irmangka-irmangka (Narrow-Leaved Emu Bush); revered central Australian desert shrub considered the premier general medicine among Pitjantjatjara, Yankunytjatjara, and Arrernte healers.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_MITCHELLII",
+      "scientific_name": "Eremophila mitchellii",
+      "kingdom": "plant",
+      "family": "Scrophulariaceae",
+      "native_regions": [
+        "New South Wales",
+        "Queensland",
+        "Inland Eastern Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Endemic)",
+      "description": "Budda (Buddha Wood or False Sandalwood); highly aromatic inland Australian small tree rich in eremophilane sesquiterpenoids.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_PITTOSPORUM_ANGUSTIFOLIUM",
+      "scientific_name": "Pittosporum angustifolium",
+      "kingdom": "plant",
+      "family": "Pittosporaceae",
+      "native_regions": [
+        "Inland Australia",
+        "Queensland",
+        "New South Wales",
+        "South Australia",
+        "Western Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Endemic)",
+      "description": "Gumbi Gumbi (Native Apricot or Weeping Pittosporum); iconic drought-hardy inland Aboriginal medicinal tree rich in triterpenoid saponins and phenolic glycosides.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_SCAEVOLA_SPINESCENS",
+      "scientific_name": "Scaevola spinescens",
+      "kingdom": "plant",
+      "family": "Goodeniaceae",
+      "native_regions": [
+        "Western Australia",
+        "South Australia",
+        "Northern Territory",
+        "Inland Australia"
+      ],
+      "conservation_status": "Least Concern (Arid Australia Endemic)",
+      "description": "Maroon Bush (Currant Bush or Poot); thorny arid-zone Australian shrub traditionally used across Western and Central Australia for urinary, respiratory, and dermatological ailments.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_PTEROCAULON_SPHACELATUM",
+      "scientific_name": "Pterocaulon sphacelatum",
+      "kingdom": "plant",
+      "family": "Asteraceae",
+      "native_regions": [
+        "Northern Territory",
+        "Central Australia",
+        "Western Australia",
+        "Queensland",
+        "South Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Native)",
+      "description": "Apple Bush (Fruit Salad Plant or Intiyankwe); highly fragrant desert aster whose leaves yield the potent anti-rhinovirus flavonol chrysosplenol C.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_TINOSPORA_SMILACINA",
+      "scientific_name": "Tinospora smilacina",
+      "kingdom": "plant",
+      "family": "Menispermaceae",
+      "native_regions": [
+        "Northern Territory",
+        "Kimberley Western Australia",
+        "Queensland",
+        "Northern New South Wales"
+      ],
+      "conservation_status": "Least Concern (Australian Native)",
+      "description": "Snake Vine (Oondal / Kalalamburr / Wararrkaji); premier tropical Australian medicinal climber closely related to Ayurvedic Guduchi (Tinospora cordifolia).",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_ALPHITONIA_EXCELSA",
+      "scientific_name": "Alphitonia excelsa",
+      "kingdom": "plant",
+      "family": "Rhamnaceae",
+      "native_regions": [
+        "New South Wales",
+        "Queensland",
+        "Northern Territory",
+        "Kimberley Western Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Native)",
+      "description": "Soap Tree (Red Ash or Jalgany); Yaegl and Northern Territory medicinal tree whose saponin-rich leaves foam into an antiseptic wound cleanser active against methicillin-resistant Staphylococcus aureus.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CYMBOPOGON_AMBIGUUS",
+      "scientific_name": "Cymbopogon ambiguus",
+      "kingdom": "plant",
+      "family": "Poaceae",
+      "native_regions": [
+        "Northern Territory",
+        "Central Australia",
+        "Western Australia",
+        "Queensland",
+        "South Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Native)",
+      "description": "Australian Native Lemongrass (Scent Grass); fragrant desert tussock grass whose eugenol-rich extracts inhibit platelet aggregation and serotonin release with aspirin-like potency.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_KUNZEA_AMBIGUA",
+      "scientific_name": "Kunzea ambigua",
+      "kingdom": "plant",
+      "family": "Myrtaceae",
+      "native_regions": [
+        "Tasmania",
+        "Victoria",
+        "New South Wales"
+      ],
+      "conservation_status": "Least Concern (Southeastern Australian Endemic)",
+      "description": "White Kunzea (Tick Bush); aromatic Tasmanian and southeastern Australian coastal shrub prized for deep-penetrating sesquiterpene-rich topical joint and skin oils.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CARPOBROTUS_ROSSII",
+      "scientific_name": "Carpobrotus rossii",
+      "kingdom": "plant",
+      "family": "Aizoaceae",
+      "native_regions": [
+        "South Australia",
+        "Tasmania",
+        "Victoria",
+        "Western Australia"
+      ],
+      "conservation_status": "Least Concern (Southern Australian Endemic)",
+      "description": "Karkalla (Karkoo or Native Pigface); coastal succulent whose cooling mucilaginous leaf juice serves as Australia's coastal equivalent to Aloe vera for stings and burns.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_GEIJERA_PARVIFLORA",
+      "scientific_name": "Geijera parviflora",
+      "kingdom": "plant",
+      "family": "Rutaceae",
+      "native_regions": [
+        "New South Wales",
+        "Queensland",
+        "South Australia",
+        "Victoria"
+      ],
+      "conservation_status": "Least Concern (Australian Endemic)",
+      "description": "Wilga (Willow Wilga); graceful inland Australian Rutaceae tree whose crushed and smoked leaves yield the potent prostaglandin E2 inhibiting analgesic alkaloid flindersine.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_ALSTONIA_CONSTRICTA",
+      "scientific_name": "Alstonia constricta",
+      "kingdom": "plant",
+      "family": "Apocynaceae",
+      "native_regions": [
+        "Queensland",
+        "New South Wales",
+        "Eastern Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Endemic)",
+      "description": "Australian Bitter Bark (Quinine Tree or Fever Bark); inland dry-rainforest Apocynaceae tree independently yielding the exact monoamine-depleting alkaloid reserpine shared with Ayurvedic Sarpagandha (Rauvolfia serpentina).",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_DUBOISIA_MYOPOROIDES",
+      "scientific_name": "Duboisia myoporoides",
+      "kingdom": "plant",
+      "family": "Solanaceae",
+      "native_regions": [
+        "Queensland",
+        "New South Wales",
+        "Eastern Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Native, Globally Cultivated Pharmaceutical Source)",
+      "description": "Corkwood (Ngmoo); eastern Australian rainforest Solanaceae tree that supplies a major share of the world's clinical pharmaceutical scopolamine and hyoscyamine.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CITRIODORA",
+      "scientific_name": "Corymbia citriodora",
+      "kingdom": "plant",
+      "family": "Myrtaceae",
+      "native_regions": [
+        "Queensland",
+        "Eastern Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Native)",
+      "description": "Lemon-Scented Gum; towering Queensland Myrtaceae tree yielding citronellal-rich aromatic foliage used in antiseptic washes, respiratory steam, and natural insect repellents.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_MELALEUCA_QUINQUENERVIA",
+      "scientific_name": "Melaleuca quinquenervia",
+      "kingdom": "plant",
+      "family": "Myrtaceae",
+      "native_regions": [
+        "New South Wales",
+        "Queensland",
+        "Northern Australia",
+        "Papua New Guinea",
+        "New Caledonia"
+      ],
+      "conservation_status": "Least Concern (Coastal Eastern Australian Native)",
+      "description": "Broad-Leaved Paperbark (Niaouli); coastal wetland Myrtaceae tree central to Yaegl, Bundjalung, and northern coastal Aboriginal respiratory and wound medicine.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_SMILAX_GLYCIPHYLLA",
+      "scientific_name": "Smilax glyciphylla",
+      "kingdom": "plant",
+      "family": "Smilacaceae",
+      "native_regions": [
+        "New South Wales",
+        "Queensland",
+        "Eastern Australia"
+      ],
+      "conservation_status": "Least Concern (Eastern Australian Endemic)",
+      "description": "Sweet Sarsaparilla (Native Sarsaparilla); historic Gadigal, Dharug, and Yaegl bush tonic vine containing the sweet antioxidant dihydrochalcone glycoside glycyphyllin.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CLERODENDRUM_FLORIBUNDUM",
+      "scientific_name": "Clerodendrum floribundum",
+      "kingdom": "plant",
+      "family": "Lamiaceae",
+      "native_regions": [
+        "Northern Territory",
+        "Queensland",
+        "New South Wales",
+        "Western Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Native)",
+      "description": "Lolly Bush (Smooth Bleeding Heart or Thurroo); northern Australian Lamiaceae shrub whose crushed leaves and bark are traditionally prepared as washes for body aches and skin sores.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "scientific_name": "Ipomoea pes-caprae",
+      "kingdom": "plant",
+      "family": "Convolvulaceae",
+      "native_regions": [
+        "Northern Australia",
+        "Pacific Islands",
+        "India",
+        "Southeast Asia",
+        "Coastal Tropics"
+      ],
+      "conservation_status": "Least Concern (Pantropical Coastal Native)",
+      "description": "Beach Morning Glory (Goat's Foot Vine / Kuuy Min-kut'n / Pohuehue / Maryadavalli); premier coastal bush medicine shared across Northern Australian Aboriginal, Pacific Islander, and Ayurvedic coastal traditions.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CLEOME_VISCOSA",
+      "scientific_name": "Cleome viscosa",
+      "kingdom": "plant",
+      "family": "Cleomaceae",
+      "native_regions": [
+        "Northern Australia",
+        "India",
+        "Southeast Asia",
+        "Tropical Africa"
+      ],
+      "conservation_status": "Least Concern (Indo-Australian Native)",
+      "description": "Tickweed (Wild Mustard / Tilaparni); sticky aromatic herb shared across Northern Australian Aboriginal bush medicine and classical Ayurvedic external wound and otalgia traditions.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CRINUM_PEDUNCULATUM",
+      "scientific_name": "Crinum pedunculatum",
+      "kingdom": "plant",
+      "family": "Amaryllidaceae",
+      "native_regions": [
+        "Queensland",
+        "New South Wales",
+        "Northern Territory",
+        "Pacific Islands"
+      ],
+      "conservation_status": "Least Concern (Coastal Eastern and Northern Australian Native)",
+      "description": "Swamp Lily (River Lily or Spider Lily); striking coastal Australian Amaryllidaceae lily whose crushed bulb sap is applied strictly externally for venomous marine stings.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_NAUCLEA_ORIENTALIS",
+      "scientific_name": "Nauclea orientalis",
+      "kingdom": "plant",
+      "family": "Rubiaceae",
+      "native_regions": [
+        "Northern Territory",
+        "Queensland",
+        "Kimberley Western Australia",
+        "Southeast Asia"
+      ],
+      "conservation_status": "Least Concern (Top End Australian Native)",
+      "description": "Leichhardt Tree (Yellow Cheesewood); large tropical Top End Rubiaceae tree whose intensely bitter bark contains monoterpene indole alkaloids including strictosamide.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_HIBISCUS_TILIACEUS",
+      "scientific_name": "Hibiscus tiliaceus",
+      "kingdom": "plant",
+      "family": "Malvaceae",
+      "native_regions": [
+        "Northern Australia",
+        "Queensland",
+        "New South Wales",
+        "Pacific Islands",
+        "Coastal Tropics"
+      ],
+      "conservation_status": "Least Concern (Coastal Native)",
+      "description": "Cottonwood (Sea Hibiscus / Yugam / Hau); coastal Malvaceae tree shared across Australian Aboriginal and Oceania Pacific Island wound-soothing mucilage traditions.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_ACACIA_TETRAGONOPHYLLA",
+      "scientific_name": "Acacia tetragonophylla",
+      "kingdom": "plant",
+      "family": "Fabaceae",
+      "native_regions": [
+        "Central Australia",
+        "Western Australia",
+        "South Australia",
+        "Northern Territory",
+        "New South Wales"
+      ],
+      "conservation_status": "Least Concern (Arid Australia Endemic)",
+      "description": "Dead Finish (Kurara); resilient arid-zone Central Australian wattle whose tannin-rich root bark yields antiseptic wound washes and whose sharp phyllodes serve in traditional localized wart removal.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_PETALOSTIGMA_PUBESCENS",
+      "scientific_name": "Petalostigma pubescens",
+      "kingdom": "plant",
+      "family": "Picrodendraceae",
+      "native_regions": [
+        "Queensland",
+        "Northern Territory",
+        "New South Wales",
+        "Western Australia"
+      ],
+      "conservation_status": "Least Concern (Northern Australian Endemic)",
+      "description": "Quinine Bush (Bitter Bark); northern Australian savannah tree whose intensely bitter orange fruits and bark are used in toothache, eyewash, and antimicrobial skin washes (botanically unrelated to true quinine).",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CYCAS_MEDIA",
+      "scientific_name": "Cycas media",
+      "kingdom": "plant",
+      "family": "Cycadaceae",
+      "native_regions": [
+        "Northern Territory",
+        "Queensland",
+        "Top End Australia"
+      ],
+      "conservation_status": "Least Concern (Northern Australian Native)",
+      "description": "Australian Cycad (Burrawang / Ngathu); classical paradigm of Australian Aboriginal empirical detoxification chemistry using crushing, prolonged running-water leaching, and roasting to remove lethal cycasin.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_ERYTHROPHLEUM_CHLOROSTACHYS",
+      "scientific_name": "Erythrophleum chlorostachys",
+      "kingdom": "plant",
+      "family": "Fabaceae",
+      "native_regions": [
+        "Northern Territory",
+        "Kimberley Western Australia",
+        "Cape York Queensland"
+      ],
+      "conservation_status": "Least Concern (Northern Australian Endemic)",
+      "description": "Cooktown Ironwood; intensely toxic northern Australian hardwood containing digitalis-like cardiotoxic cassaine diterpenoid alkaloids including erythrophleine.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_EXCOECARIA_AGALLOCHA",
+      "scientific_name": "Excoecaria agallocha",
+      "kingdom": "plant",
+      "family": "Euphorbiaceae",
+      "native_regions": [
+        "Northern Territory",
+        "Queensland",
+        "New South Wales",
+        "Indo-Pacific Mangroves"
+      ],
+      "conservation_status": "Least Concern (Coastal Mangrove Native)",
+      "description": "Milky Mangrove (Blind-Your-Eye Mangrove); coastal tidal Euphorbiaceae tree exuding caustic phorbol-ester latex that causes severe blistering and temporary corneal blindness.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_DROMAIUS_NOVAEHOLLANDIAE",
+      "scientific_name": "Dromaius novaehollandiae",
+      "kingdom": "animal",
+      "family": "Casuariidae",
+      "native_regions": [
+        "Mainland Australia"
+      ],
+      "conservation_status": "Least Concern (Australian Endemic Bird, Sustainably Farmed)",
+      "description": "Australian Emu (Kalaya / Ngurrun); foundational pan-Australian Aboriginal zootherapy source yielding transdermal anti-inflammatory rendered emu oil used alone and as a medicinal carrier base.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_TETRAGONULA_CARBONARIA",
+      "scientific_name": "Tetragonula carbonaria",
+      "kingdom": "animal",
+      "family": "Apidae",
+      "native_regions": [
+        "Queensland",
+        "New South Wales",
+        "Eastern Australia"
+      ],
+      "conservation_status": "Least Concern (Eastern Australian Native Stingless Bee)",
+      "description": "Australian Native Stingless Bee (Sugarbag Bee); produces rare trehalulose-rich antimicrobial medicinal honey and cerumen propolis active against methicillin-resistant Staphylococcus aureus.",
+      "ncbi_taxon_id": null
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA",
+      "scientific_name": "Corymbia calophylla",
+      "kingdom": "plant",
+      "family": "Myrtaceae",
+      "native_regions": [
+        "Southwestern Western Australia"
+      ],
+      "conservation_status": "Least Concern (Southwestern Australian Endemic)",
+      "description": "Marri (Red Gum); iconic Noongar medicinal tree of southwestern Western Australia yielding deep crimson antimicrobial kino resin rich in condensed tannins and aromadendrin.",
+      "ncbi_taxon_id": null
     }
   ],
   "vernacular_names": [
@@ -4215,6 +4710,412 @@
       "language": "Sanskrit",
       "vernacular_name": "Narikela",
       "transliteration": "Nārikela / Nāriyal"
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_ALTERNIFOLIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Pitjantjatjara / Yankunytjatjara",
+      "vernacular_name": "Irmangka-irmangka",
+      "transliteration": "Irmangka-irmangka"
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_ALTERNIFOLIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Narrow-Leaved Emu Bush",
+      "transliteration": "Narrow-Leaved Emu Bush"
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_MITCHELLII",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Wiradjuri / Kamilaroi",
+      "vernacular_name": "Budda",
+      "transliteration": "Budda"
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_MITCHELLII",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Buddha Wood / False Sandalwood",
+      "transliteration": "Buddha Wood"
+    },
+    {
+      "organism_id": "ORG_PITTOSPORUM_ANGUSTIFOLIUM",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Central Queensland Aboriginal",
+      "vernacular_name": "Gumbi Gumbi",
+      "transliteration": "Gumbi Gumbi"
+    },
+    {
+      "organism_id": "ORG_PITTOSPORUM_ANGUSTIFOLIUM",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Native Apricot / Weeping Pittosporum",
+      "transliteration": "Native Apricot"
+    },
+    {
+      "organism_id": "ORG_SCAEVOLA_SPINESCENS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Western Australian Aboriginal",
+      "vernacular_name": "Poot / Maroon Bush",
+      "transliteration": "Maroon Bush"
+    },
+    {
+      "organism_id": "ORG_SCAEVOLA_SPINESCENS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Currant Bush / Spiny Fanflower",
+      "transliteration": "Currant Bush"
+    },
+    {
+      "organism_id": "ORG_PTEROCAULON_SPHACELATUM",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Arrernte",
+      "vernacular_name": "Intiyankwe",
+      "transliteration": "Intiyankwe"
+    },
+    {
+      "organism_id": "ORG_PTEROCAULON_SPHACELATUM",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Apple Bush / Fruit Salad Plant",
+      "transliteration": "Apple Bush"
+    },
+    {
+      "organism_id": "ORG_TINOSPORA_SMILACINA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Bardi",
+      "vernacular_name": "Oondal",
+      "transliteration": "Oondal"
+    },
+    {
+      "organism_id": "ORG_TINOSPORA_SMILACINA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Yawuru",
+      "vernacular_name": "Kalalamburr",
+      "transliteration": "Kalalamburr"
+    },
+    {
+      "organism_id": "ORG_TINOSPORA_SMILACINA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Walmajarri",
+      "vernacular_name": "Wararrkaji",
+      "transliteration": "Wararrkaji"
+    },
+    {
+      "organism_id": "ORG_TINOSPORA_SMILACINA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Snake Vine / Heart Vine",
+      "transliteration": "Snake Vine"
+    },
+    {
+      "organism_id": "ORG_ALPHITONIA_EXCELSA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Yaegl / Bundjalung",
+      "vernacular_name": "Jalgany / Soap Tree",
+      "transliteration": "Jalgany"
+    },
+    {
+      "organism_id": "ORG_ALPHITONIA_EXCELSA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Red Ash / Soap Tree",
+      "transliteration": "Red Ash"
+    },
+    {
+      "organism_id": "ORG_CYMBOPOGON_AMBIGUUS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Australian Native Lemongrass / Scent Grass",
+      "transliteration": "Native Lemongrass"
+    },
+    {
+      "organism_id": "ORG_CYMBOPOGON_AMBIGUUS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Central Australian Aboriginal",
+      "vernacular_name": "Inyarri / Native Lemongrass",
+      "transliteration": "Inyarri"
+    },
+    {
+      "organism_id": "ORG_KUNZEA_AMBIGUA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "White Kunzea / Tick Bush",
+      "transliteration": "Kunzea"
+    },
+    {
+      "organism_id": "ORG_CARPOBROTUS_ROSSII",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Kaurna / South Australian Aboriginal",
+      "vernacular_name": "Karkalla / Karkoo",
+      "transliteration": "Karkalla"
+    },
+    {
+      "organism_id": "ORG_CARPOBROTUS_ROSSII",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Native Pigface",
+      "transliteration": "Pigface"
+    },
+    {
+      "organism_id": "ORG_GEIJERA_PARVIFLORA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Wiradjuri / Kamilaroi",
+      "vernacular_name": "Wilga",
+      "transliteration": "Wilga"
+    },
+    {
+      "organism_id": "ORG_GEIJERA_PARVIFLORA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Willow Wilga / Australian Willow",
+      "transliteration": "Wilga"
+    },
+    {
+      "organism_id": "ORG_ALSTONIA_CONSTRICTA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Australian Bitter Bark / Quinine Tree / Fever Bark",
+      "transliteration": "Bitter Bark"
+    },
+    {
+      "organism_id": "ORG_DUBOISIA_MYOPOROIDES",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Eastern Australian Aboriginal",
+      "vernacular_name": "Ngmoo / Corkwood",
+      "transliteration": "Ngmoo"
+    },
+    {
+      "organism_id": "ORG_DUBOISIA_MYOPOROIDES",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Corkwood / Eye Plant",
+      "transliteration": "Corkwood"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CITRIODORA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Lemon-Scented Gum",
+      "transliteration": "Lemon-Scented Gum"
+    },
+    {
+      "organism_id": "ORG_MELALEUCA_QUINQUENERVIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Yaegl / Bundjalung",
+      "vernacular_name": "Bujor / Broad-Leaved Paperbark",
+      "transliteration": "Broad-Leaved Paperbark"
+    },
+    {
+      "organism_id": "ORG_MELALEUCA_QUINQUENERVIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Paperbark / Niaouli",
+      "transliteration": "Paperbark"
+    },
+    {
+      "organism_id": "ORG_SMILAX_GLYCIPHYLLA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Gadigal / Dharug / Yaegl",
+      "vernacular_name": "Sweet Tea Vine / Native Sarsaparilla",
+      "transliteration": "Sweet Tea Vine"
+    },
+    {
+      "organism_id": "ORG_SMILAX_GLYCIPHYLLA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Sweet Sarsaparilla",
+      "transliteration": "Sweet Sarsaparilla"
+    },
+    {
+      "organism_id": "ORG_CLERODENDRUM_FLORIBUNDUM",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Queensland Aboriginal",
+      "vernacular_name": "Thurro / Lolly Bush",
+      "transliteration": "Thurro"
+    },
+    {
+      "organism_id": "ORG_CLERODENDRUM_FLORIBUNDUM",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Lolly Bush / Smooth Bleeding Heart",
+      "transliteration": "Lolly Bush"
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Cape York Aboriginal",
+      "vernacular_name": "Kuuy Min-kut'n",
+      "transliteration": "Kuuy Min-kut'n"
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Beach Morning Glory / Goat's Foot Vine",
+      "transliteration": "Beach Morning Glory"
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "tradition": "Oceania and Pacific Island Traditional Medicine",
+      "language": "Hawaiian",
+      "vernacular_name": "Pohuehue",
+      "transliteration": "Pohuehue"
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "tradition": "Ayurveda",
+      "language": "Sanskrit",
+      "vernacular_name": "Maryadavalli / Sagaramekhala",
+      "transliteration": "Maryadavalli"
+    },
+    {
+      "organism_id": "ORG_CLEOME_VISCOSA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Tickweed / Wild Mustard",
+      "transliteration": "Tickweed"
+    },
+    {
+      "organism_id": "ORG_CLEOME_VISCOSA",
+      "tradition": "Ayurveda",
+      "language": "Sanskrit",
+      "vernacular_name": "Tilaparni / Suvarchala",
+      "transliteration": "Tilaparni"
+    },
+    {
+      "organism_id": "ORG_CLEOME_VISCOSA",
+      "tradition": "Ayurveda",
+      "language": "Hindi",
+      "vernacular_name": "Hurhur",
+      "transliteration": "Hurhur"
+    },
+    {
+      "organism_id": "ORG_CRINUM_PEDUNCULATUM",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Swamp Lily / River Lily / Spider Lily",
+      "transliteration": "Swamp Lily"
+    },
+    {
+      "organism_id": "ORG_NAUCLEA_ORIENTALIS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Leichhardt Tree / Yellow Cheesewood",
+      "transliteration": "Leichhardt Tree"
+    },
+    {
+      "organism_id": "ORG_HIBISCUS_TILIACEUS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Coastal Australian Aboriginal",
+      "vernacular_name": "Yugam / Cottonwood",
+      "transliteration": "Yugam"
+    },
+    {
+      "organism_id": "ORG_HIBISCUS_TILIACEUS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Sea Hibiscus / Coastal Cottonwood",
+      "transliteration": "Sea Hibiscus"
+    },
+    {
+      "organism_id": "ORG_HIBISCUS_TILIACEUS",
+      "tradition": "Oceania and Pacific Island Traditional Medicine",
+      "language": "Hawaiian / Samoan / Tahitian",
+      "vernacular_name": "Hau / Fau / Purau",
+      "transliteration": "Hau"
+    },
+    {
+      "organism_id": "ORG_ACACIA_TETRAGONOPHYLLA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Pitjantjatjara / Arrernte",
+      "vernacular_name": "Kurara",
+      "transliteration": "Kurara"
+    },
+    {
+      "organism_id": "ORG_ACACIA_TETRAGONOPHYLLA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Dead Finish",
+      "transliteration": "Dead Finish"
+    },
+    {
+      "organism_id": "ORG_PETALOSTIGMA_PUBESCENS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Quinine Bush / Quinine Tree",
+      "transliteration": "Quinine Bush"
+    },
+    {
+      "organism_id": "ORG_CYCAS_MEDIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Yolngu Matha",
+      "vernacular_name": "Ngathu",
+      "transliteration": "Ngathu"
+    },
+    {
+      "organism_id": "ORG_CYCAS_MEDIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Australian Cycad / Zamia Palm",
+      "transliteration": "Australian Cycad"
+    },
+    {
+      "organism_id": "ORG_ERYTHROPHLEUM_CHLOROSTACHYS",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Cooktown Ironwood / Camel Poison",
+      "transliteration": "Cooktown Ironwood"
+    },
+    {
+      "organism_id": "ORG_EXCOECARIA_AGALLOCHA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Milky Mangrove / Blind-Your-Eye Mangrove",
+      "transliteration": "Milky Mangrove"
+    },
+    {
+      "organism_id": "ORG_DROMAIUS_NOVAEHOLLANDIAE",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Pitjantjatjara / Yankunytjatjara",
+      "vernacular_name": "Kalaya",
+      "transliteration": "Kalaya"
+    },
+    {
+      "organism_id": "ORG_DROMAIUS_NOVAEHOLLANDIAE",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Emu Oil",
+      "transliteration": "Emu Oil"
+    },
+    {
+      "organism_id": "ORG_TETRAGONULA_CARBONARIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English / Aboriginal English",
+      "vernacular_name": "Sugarbag Honey and Propolis",
+      "transliteration": "Sugarbag"
+    },
+    {
+      "organism_id": "ORG_TETRAGONULA_CARBONARIA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Bundjalung / Yugambeh",
+      "vernacular_name": "Kabai / Native Stingless Bee Honey",
+      "transliteration": "Kabai"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Noongar",
+      "vernacular_name": "Marri",
+      "transliteration": "Marri"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "language": "Australian English",
+      "vernacular_name": "Red Gum Kino / Marri",
+      "transliteration": "Red Gum"
     }
   ],
   "ayurveda_dravyaguna": [
@@ -8322,6 +9223,456 @@
       "max_clinical_phase": 4,
       "bioavailability_notes": "Essential anti-inflammatory fatty acid (~25 to 30 percent of Hawaiian Kukui nut oil) supporting dermal barrier repair.",
       "cyp_interactions": "Pure cold-pressed Kukui oil is soothing topically; raw unprocessed candlenuts contain toxic saponins and phorbol esters causing severe vomiting and diarrhea."
+    },
+    {
+      "inchikey": "BSUGIIZTULADOL-YWPYICTPSA-N",
+      "preferred_name": "Eremophilone",
+      "canonical_smiles": "CC1CCC=C2C1(CC(CC2=O)C(=C)C)C",
+      "molecular_formula": "C15H22O",
+      "molecular_weight": 218.33,
+      "chembl_id": null,
+      "pubchem_cid": 21591457,
+      "chemical_class": "Sesquiterpenoid (Eremophilane)",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Lipophilic heartwood essential oil sesquiterpene ketone.",
+      "cyp_interactions": "Topical research only; undiluted wood essential oils can cause skin sensitization.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "QQBSPLCHDUCBNM-UHFFFAOYSA-N",
+      "preferred_name": "Chrysosplenol C",
+      "canonical_smiles": "COC1=C(C=CC(=C1)C2=C(C(=O)C3=C(C(=C(C=C3O2)OC)O)O)OC)O",
+      "molecular_formula": "C18H16O8",
+      "molecular_weight": 360.3,
+      "chembl_id": "CHEMBL483031",
+      "pubchem_cid": 189065,
+      "chemical_class": "Methoxylated Flavonol",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Flavonol isolated from Pterocaulon sphacelatum with potent antiviral activity against picornaviruses and rhinoviruses.",
+      "cyp_interactions": "Preclinical antiviral compound; no human pharmacokinetic dosing established.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "AALLCALQGXXWNA-DURQJQQASA-N",
+      "preferred_name": "Columbin",
+      "canonical_smiles": "CC12CCC3C(=O)OC(CC3(C1C4C=CC2(C(=O)O4)O)C)C5=COC=C5",
+      "molecular_formula": "C20H22O6",
+      "molecular_weight": 358.4,
+      "chembl_id": null,
+      "pubchem_cid": 188289,
+      "chemical_class": "Furanoditerpenoid Lactone",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Bitter clerodane-type diterpenoid found in Menispermaceae vines including Tinospora species.",
+      "cyp_interactions": "Preclinical anti-inflammatory diterpene; monitor hepatic enzymes with concentrated extracts.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "QUCQEUCGKKTEBI-UHFFFAOYSA-N",
+      "preferred_name": "Palmatine",
+      "canonical_smiles": "COC1=C(C2=C[N+]3=C(C=C2C=C1)C4=CC(=C(C=C4CC3)OC)OC)OC",
+      "molecular_formula": "C21H22NO4+",
+      "molecular_weight": 352.4,
+      "chembl_id": "CHEMBL206106",
+      "pubchem_cid": 19009,
+      "chemical_class": "Isoquinoline Alkaloid (Protoberberine)",
+      "max_clinical_phase": 2,
+      "bioavailability_notes": "Protoberberine alkaloid structurally related to berberine with broad antimicrobial and anti-inflammatory activity.",
+      "cyp_interactions": "May inhibit Cytochrome P450 2D6 and 3A4; avoid unsupervised use in pregnancy.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "DTGKSKDOIYIVQL-UHFFFAOYSA-N",
+      "preferred_name": "Borneol",
+      "canonical_smiles": "CC1(C2CCC1(C(C2)O)C)C",
+      "molecular_formula": "C10H18O",
+      "molecular_weight": 154.25,
+      "chembl_id": "CHEMBL1097205",
+      "pubchem_cid": 64685,
+      "chemical_class": "Bicyclic Monoterpenoid",
+      "max_clinical_phase": 1,
+      "bioavailability_notes": "Volatile terpene alcohol rapidly absorbed across mucosal membranes and skin.",
+      "cyp_interactions": "Generally safe in aromatic inhalations and dilute topical oils; toxic if ingested in large concentrated amounts.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "AYXPYQRXGNDJFU-QTPLKFIXSA-N",
+      "preferred_name": "Globulol",
+      "canonical_smiles": "CC1CCC2C1C3C(C3(C)C)CCC2(C)O",
+      "molecular_formula": "C15H26O",
+      "molecular_weight": 222.37,
+      "chembl_id": "CHEMBL2171207",
+      "pubchem_cid": 12304985,
+      "chemical_class": "Aromadendrane Sesquiterpenoid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Antimicrobial and anti-inflammatory sesquiterpene alcohol abundant in Kunzea ambigua and Eucalyptus oils.",
+      "cyp_interactions": "Topical and aromatic use only; keep undiluted essential oils away from infants.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "AYXPYQRXGNDJFU-IMNVLQEYSA-N",
+      "preferred_name": "Viridiflorol",
+      "canonical_smiles": "CC1CCC2C1C3C(C3(C)C)CCC2(C)O",
+      "molecular_formula": "C15H26O",
+      "molecular_weight": 222.37,
+      "chembl_id": "CHEMBL3120647",
+      "pubchem_cid": 11996452,
+      "chemical_class": "Aromadendrane Sesquiterpenoid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Soothing anti-inflammatory sesquiterpene alcohol shared by Kunzea ambigua and Melaleuca quinquenervia.",
+      "cyp_interactions": "Topical and aromatic use only; dilute in carrier oil before skin application.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "OYHQOLUKZRVURQ-HZJYTTRNSA-N",
+      "preferred_name": "Linoleic acid",
+      "canonical_smiles": "CCCCCC=CCC=CCCCCCCCC(=O)O",
+      "molecular_formula": "C18H32O2",
+      "molecular_weight": 280.4,
+      "chembl_id": "CHEMBL267476",
+      "pubchem_cid": 5280450,
+      "chemical_class": "Polyunsaturated Omega-6 Fatty Acid",
+      "max_clinical_phase": 4,
+      "bioavailability_notes": "Essential fatty acid supporting epidermal barrier repair and topical anti-inflammatory balance.",
+      "cyp_interactions": "Dietary and topical lipid with wide safety margin.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "ZQPPMHVWECSIRJ-KTKRTIGZSA-N",
+      "preferred_name": "Oleic acid",
+      "canonical_smiles": "CCCCCCCCC=CCCCCCCCC(=O)O",
+      "molecular_formula": "C18H34O2",
+      "molecular_weight": 282.5,
+      "chembl_id": "CHEMBL8659",
+      "pubchem_cid": 445639,
+      "chemical_class": "Monounsaturated Omega-9 Fatty Acid",
+      "max_clinical_phase": 4,
+      "bioavailability_notes": "Primary transdermal penetration-enhancing lipid in rendered emu oil.",
+      "cyp_interactions": "Broadly safe topical and dietary fatty acid.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "IPCSVZSSVZVIGE-UHFFFAOYSA-N",
+      "preferred_name": "Palmitic acid",
+      "canonical_smiles": "CCCCCCCCCCCCCCCC(=O)O",
+      "molecular_formula": "C16H32O2",
+      "molecular_weight": 256.42,
+      "chembl_id": "CHEMBL82293",
+      "pubchem_cid": 985,
+      "chemical_class": "Saturated Fatty Acid",
+      "max_clinical_phase": 4,
+      "bioavailability_notes": "Structural skin-conditioning lipid naturally present in emu oil and succulent plant extracts.",
+      "cyp_interactions": "Broadly safe topical and dietary lipid.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "PXNMNABLQWUMCX-UHFFFAOYSA-N",
+      "preferred_name": "Flindersine",
+      "canonical_smiles": "CC1(C=CC2=C(O1)C3=CC=CC=C3NC2=O)C",
+      "molecular_formula": "C14H13NO2",
+      "molecular_weight": 227.26,
+      "chembl_id": "CHEMBL1507844",
+      "pubchem_cid": 68230,
+      "chemical_class": "Quinolone Alkaloid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Quinolone alkaloid isolated from Geijera parviflora that inhibits prostaglandin E2 inflammatory signaling.",
+      "cyp_interactions": "Preclinical analgesic alkaloid; avoid internal ingestion of crude Wilga leaf extracts.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "WYTGDNHDOZPMIW-RCBQFDQVSA-N",
+      "preferred_name": "Alstonine",
+      "canonical_smiles": "CC1C2CN3C=CC4=C5C=CC=CC5=NC4=C3CC2C(=CO1)C(=O)OC",
+      "molecular_formula": "C21H20N2O3",
+      "molecular_weight": 348.4,
+      "chembl_id": null,
+      "pubchem_cid": 441979,
+      "chemical_class": "Indole Alkaloid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Beta-carboline indole alkaloid from Alstonia constricta investigated for antipsychotic and anxiolytic neuropharmacology.",
+      "cyp_interactions": "Potent central nervous system alkaloid; do not combine with psychiatric medications without supervision.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "NEHNMFOYXAPHSD-UHFFFAOYSA-N",
+      "preferred_name": "Citronellal",
+      "canonical_smiles": "CC(CCC=C(C)C)CC=O",
+      "molecular_formula": "C10H18O",
+      "molecular_weight": 154.25,
+      "chembl_id": null,
+      "pubchem_cid": 7794,
+      "chemical_class": "Acyclic Monoterpene Aldehyde",
+      "max_clinical_phase": 1,
+      "bioavailability_notes": "Primary insect-repellent and antimicrobial aldehyde of Corymbia citriodora essential oil.",
+      "cyp_interactions": "External aromatic and topical use only; can irritate sensitive skin if undiluted.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "QMVPMAAFGQKVCJ-UHFFFAOYSA-N",
+      "preferred_name": "Citronellol",
+      "canonical_smiles": "CC(CCC=C(C)C)CCO",
+      "molecular_formula": "C10H20O",
+      "molecular_weight": 156.26,
+      "chembl_id": "CHEMBL395827",
+      "pubchem_cid": 8842,
+      "chemical_class": "Acyclic Monoterpenoid Alcohol",
+      "max_clinical_phase": 1,
+      "bioavailability_notes": "Antimicrobial and soothing monoterpene alcohol present in lemon-scented gum oil.",
+      "cyp_interactions": "External topical use; dilute appropriately in carrier oil.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "FQTLCLSUCSAZDY-SDNWHVSQSA-N",
+      "preferred_name": "Nerolidol",
+      "canonical_smiles": "CC(=CCCC(=CCCC(C)(C=C)O)C)C",
+      "molecular_formula": "C15H26O",
+      "molecular_weight": 222.37,
+      "chembl_id": "CHEMBL25424",
+      "pubchem_cid": 5284507,
+      "chemical_class": "Acyclic Sesquiterpene Alcohol",
+      "max_clinical_phase": 1,
+      "bioavailability_notes": "Transdermal penetration enhancer and antimicrobial sesquiterpene in Melaleuca quinquenervia.",
+      "cyp_interactions": "Topical and aromatic use; mild skin sensitization possible in sensitive individuals.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "GLLUYNRFPAMGQR-PPNXFBDMSA-N",
+      "preferred_name": "Glycyphyllin",
+      "canonical_smiles": "CC1C(C(C(C(O1)OC2=CC(=CC(=C2C(=O)CCC3=CC=C(C=C3)O)O)O)O)O)O",
+      "molecular_formula": "C21H24O9",
+      "molecular_weight": 420.4,
+      "chembl_id": null,
+      "pubchem_cid": 442412,
+      "chemical_class": "Dihydrochalcone Glycoside",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Sweet-tasting phenolic glycoside unique to Australian Smilax glyciphylla leaves.",
+      "cyp_interactions": "Traditional herbal infusion compound; limited clinical pharmacokinetic data.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "VGEREEWJJVICBM-UHFFFAOYSA-N",
+      "preferred_name": "Phloretin",
+      "canonical_smiles": "C1=CC(=CC=C1CCC(=O)C2=C(C=C(C=C2O)O)O)O",
+      "molecular_formula": "C15H14O5",
+      "molecular_weight": 274.27,
+      "chembl_id": "CHEMBL45068",
+      "pubchem_cid": 4788,
+      "chemical_class": "Dihydrochalcone",
+      "max_clinical_phase": 2,
+      "bioavailability_notes": "Aglycone of glycyphyllin and phlorizin with antioxidant, glucose-transporter modulating, and anti-inflammatory properties.",
+      "cyp_interactions": "Inhibits glucose transporters in vitro; monitor blood glucose if combined with antidiabetic therapy.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "JVXZRQGOGOXCEC-UHFFFAOYSA-N",
+      "preferred_name": "Scutellarein",
+      "canonical_smiles": "C1=CC(=CC=C1C2=CC(=O)C3=C(O2)C=C(C(=C3O)O)O)O",
+      "molecular_formula": "C15H10O6",
+      "molecular_weight": 286.24,
+      "chembl_id": "CHEMBL55415",
+      "pubchem_cid": 5281697,
+      "chemical_class": "Flavone",
+      "max_clinical_phase": 1,
+      "bioavailability_notes": "Antioxidant and anti-inflammatory flavone present in Clerodendrum species.",
+      "cyp_interactions": "Moderate preclinical safety; limited human interaction trials.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "POIARNZEYGURDG-FNORWQNLSA-N",
+      "preferred_name": "Beta-Damascenone",
+      "canonical_smiles": "CC=CC(=O)C1=C(C=CCC1(C)C)C",
+      "molecular_formula": "C13H18O",
+      "molecular_weight": 190.28,
+      "chembl_id": null,
+      "pubchem_cid": 5366074,
+      "chemical_class": "Norisoprenoid Ketone",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Bioactive volatile norisoprenoid identified in Ipomoea pes-caprae contributing to antispasmodic and topical anti-inflammatory activity.",
+      "cyp_interactions": "Topical soothing constituent; avoid undiluted synthetic concentrate.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "OCBGWPJNUZMLCA-NVXWUHKLSA-N",
+      "preferred_name": "Cleomiscosin A",
+      "canonical_smiles": "COC1=C(C=CC(=C1)C2C(OC3=C4C(=CC(=C3O2)OC)C=CC(=O)O4)CO)O",
+      "molecular_formula": "C20H18O8",
+      "molecular_weight": 386.4,
+      "chembl_id": "CHEMBL510091",
+      "pubchem_cid": 442510,
+      "chemical_class": "Coumarinolignoid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Hepatoprotective, immunomodulatory, and analgesic coumarinolignoid from Cleome viscosa.",
+      "cyp_interactions": "Preclinical bioactive; avoid high-dose crude seed consumption during pregnancy.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "XGVJWXAYKUHDOO-DANNLKNASA-N",
+      "preferred_name": "Lycorine",
+      "canonical_smiles": "C1CN2CC3=CC4=C(C=C3C5C2C1=CC(C5O)O)OCO4",
+      "molecular_formula": "C16H17NO4",
+      "molecular_weight": 287.31,
+      "chembl_id": "CHEMBL400092",
+      "pubchem_cid": 72378,
+      "chemical_class": "Amaryllidaceae Isoquinoline Alkaloid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Potent emetic, cytotoxic, and antiviral alkaloid present in Crinum pedunculatum bulbs.",
+      "cyp_interactions": "TOXIC IF INGESTED: Causes severe vomiting, diarrhea, and hypotension; external research use only.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "LBRPLJCNRZUXLS-IUNANRIWSA-N",
+      "preferred_name": "Strictosamide",
+      "canonical_smiles": "C=CC1C2CC3C4=C(CCN3C(=O)C2=COC1OC5C(C(C(C(O5)CO)O)O)O)C6=CC=CC=C6N4",
+      "molecular_formula": "C26H30N2O8",
+      "molecular_weight": 498.5,
+      "chembl_id": null,
+      "pubchem_cid": 10345799,
+      "chemical_class": "Monoterpene Indole Alkaloid Glucoside",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Major bitter antimalarial and anti-inflammatory alkaloid of Nauclea orientalis bark.",
+      "cyp_interactions": "Bitter emetic bark alkaloid; avoid unsupervised internal ingestion and contraindicated in pregnancy.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "YRRAGUMVDQQZIY-UHFFFAOYSA-N",
+      "preferred_name": "Gossypetin",
+      "canonical_smiles": "C1=CC(=C(C=C1C2=C(C(=O)C3=C(O2)C(=C(C=C3O)O)O)O)O)O",
+      "molecular_formula": "C15H10O8",
+      "molecular_weight": 318.23,
+      "chembl_id": "CHEMBL253570",
+      "pubchem_cid": 5280647,
+      "chemical_class": "Hexahydroxyflavone",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Potent antioxidant and antimicrobial flavonol found in Hibiscus tiliaceus flowers and leaves.",
+      "cyp_interactions": "Broadly well tolerated in traditional external poultices and dilute teas.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "YHLRMABUJXBLCK-LBCXAKKBSA-N",
+      "preferred_name": "Cycasin",
+      "canonical_smiles": "C[N+](=NCOC1C(C(C(C(O1)CO)O)O)O)[O-]",
+      "molecular_formula": "C8H16N2O7",
+      "molecular_weight": 252.22,
+      "chembl_id": null,
+      "pubchem_cid": 5459896,
+      "chemical_class": "Methylazoxymethanol Beta-D-Glucoside",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Water-soluble neurotoxic, hepatotoxic, and carcinogenic azoxyglycoside in raw Cycas media seeds.",
+      "cyp_interactions": "LETHAL RAW TOXIN: Causes acute liver failure, hemorrhagic gastroenteritis, and neurotoxicity unless removed by prolonged running-water leaching and roasting.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "COAPCKUZMKOWBC-ZEJGPHSTSA-N",
+      "preferred_name": "Erythrophleine",
+      "canonical_smiles": "CC1C2C(CCC1=CC(=O)OCCNC)C3(CCCC(C3CC2O)(C)C(=O)OC)C",
+      "molecular_formula": "C24H39NO5",
+      "molecular_weight": 421.6,
+      "chembl_id": null,
+      "pubchem_cid": 76961570,
+      "chemical_class": "Cassaine-Type Diterpenoid Alkaloid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Digitalis-like cardiotoxic and local anesthetic alkaloid of Erythrophleum chlorostachys bark and leaves.",
+      "cyp_interactions": "LETHAL CARDIOTOXIN: Inhibits cardiac sodium-potassium adenosine triphosphatase causing fatal arrhythmias; strictly never ingest.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "NMELTECMHKKXLF-DGQJZECASA-N",
+      "preferred_name": "Trehalulose",
+      "canonical_smiles": "C(C1C(C(C(C(O1)OCC(=O)C(C(C(CO)O)O)O)O)O)O)O",
+      "molecular_formula": "C12H22O11",
+      "molecular_weight": 342.3,
+      "chembl_id": null,
+      "pubchem_cid": 162104,
+      "chemical_class": "Rare Alpha-1,1-Linked Disaccharide",
+      "max_clinical_phase": 1,
+      "bioavailability_notes": "Unique low-glycemic, non-cariogenic, antioxidant disaccharide making up a major fraction of Australian Tetragonula carbonaria stingless bee honey.",
+      "cyp_interactions": "Generally well tolerated as food and topical wound honey; do not feed raw honey to infants under twelve months.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "URFCJEUYXNAHFI-ZDUSSCGKSA-N",
+      "preferred_name": "Pinocembrin",
+      "canonical_smiles": "C1C(OC2=CC(=CC(=C2C1=O)O)O)C3=CC=CC=C3",
+      "molecular_formula": "C15H12O4",
+      "molecular_weight": 256.25,
+      "chembl_id": null,
+      "pubchem_cid": 68071,
+      "chemical_class": "Flavanone",
+      "max_clinical_phase": 2,
+      "bioavailability_notes": "Antimicrobial, neuroprotective, and wound-healing flavanone abundant in Australian stingless bee propolis.",
+      "cyp_interactions": "Caution in individuals with bee product or resin allergies.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "PADQINQHPQKXNL-LSDHHAIUSA-N",
+      "preferred_name": "Aromadendrin",
+      "canonical_smiles": "C1=CC(=CC=C1C2C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O",
+      "molecular_formula": "C15H12O6",
+      "molecular_weight": 288.25,
+      "chembl_id": "CHEMBL9323",
+      "pubchem_cid": 122850,
+      "chemical_class": "Dihydroflavonol",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Antimicrobial and antioxidant polyphenol characteristic of Corymbia calophylla (Marri) red gum kino resin.",
+      "cyp_interactions": "Generally safe in external wound applications; excessive internal tannin ingestion can irritate the stomach.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "CBDIJHBGVGPIIE-MCDHERAVSA-N",
+      "preferred_name": "12-Deoxyphorbol",
+      "canonical_smiles": "CC1CC2(C(C2(C)C)C3C1(C4C=C(C(=O)C4(CC(=C3)CO)O)C)O)O",
+      "molecular_formula": "C20H28O5",
+      "molecular_weight": 348.4,
+      "chembl_id": null,
+      "pubchem_cid": 119252,
+      "chemical_class": "Tigliane Diterpenoid",
+      "max_clinical_phase": 0,
+      "bioavailability_notes": "Potent protein kinase C activating diterpene backbone present in caustic Excoecaria agallocha milky latex.",
+      "cyp_interactions": "CAUSTIC OCULAR AND DERMAL HAZARD: Causes severe blistering and temporary or permanent corneal blindness on eye contact; never ingest.",
+      "coconut_id": null,
+      "imppat_id": null
+    },
+    {
+      "inchikey": "RKUNBYITZUJHSG-VFSICIBPSA-N",
+      "preferred_name": "Hyoscyamine",
+      "canonical_smiles": "CN1C2CCC1CC(C2)OC(=O)C(CO)C3=CC=CC=C3",
+      "molecular_formula": "C17H23NO3",
+      "molecular_weight": 289.4,
+      "chembl_id": null,
+      "pubchem_cid": 154417,
+      "chemical_class": "Tropane Alkaloid",
+      "max_clinical_phase": 4,
+      "bioavailability_notes": "Potent competitive muscarinic acetylcholine receptor antagonist abundant in Australian Duboisia myoporoides.",
+      "cyp_interactions": "CRITICAL TOXIC RAW ALKALOID: Causes anticholinergic delirium, tachycardia, hyperthermia, and respiratory arrest; pharmaceutical supervision only.",
+      "coconut_id": null,
+      "imppat_id": null
     }
   ],
   "organism_compounds": [
@@ -10943,6 +12294,600 @@
       "is_primary_active": 1,
       "evidence_tier": "phytochemical_isolation",
       "source_id": "SRC_IMPPAT3"
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_ALTERNIFOLIA",
+      "inchikey": "FBSKJMQYURKNSU-ZLSOWSIRSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Major bioactive phenylethanoid glycoside validated for cardioprotective and anti-inflammatory effects",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_EREMOPHILA_UNISA"
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_ALTERNIFOLIA",
+      "inchikey": "WEEGYLXZBRQIMU-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Volatile decongestant terpene",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_EREMOPHILA_UNISA"
+    },
+    {
+      "organism_id": "ORG_EREMOPHILA_MITCHELLII",
+      "inchikey": "BSUGIIZTULADOL-YWPYICTPSA-N",
+      "part_used": "heartwood",
+      "concentration_notes": "Characteristic eremophilane sesquiterpene ketone of Buddha wood essential oil",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_PITTOSPORUM_ANGUSTIFOLIUM",
+      "inchikey": "IKGXIBQEEMLURG-NVPNHPEKSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antioxidant flavonoid glycoside",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_PITTOSPORUM_ANGUSTIFOLIUM",
+      "inchikey": "CWVRJTMFETXNAD-JUHZACGLSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Anti-inflammatory phenolic acid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_PITTOSPORUM_ANGUSTIFOLIUM",
+      "inchikey": "QGJZLNKBHJESQX-FZFNOLFKSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Bioactive pentacyclic triterpenoid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_SCAEVOLA_SPINESCENS",
+      "inchikey": "RODXRVNMMDRFIK-UHFFFAOYSA-N",
+      "part_used": "stems and leaves",
+      "concentration_notes": "Anti-inflammatory coumarin",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_SCAEVOLA_SPINESCENS",
+      "inchikey": "WCGUUGGRBIKTOS-GPOJBZKASA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Pentacyclic triterpenoid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_SCAEVOLA_SPINESCENS",
+      "inchikey": "CWVRJTMFETXNAD-JUHZACGLSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antioxidant phenolic acid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_PTEROCAULON_SPHACELATUM",
+      "inchikey": "QQBSPLCHDUCBNM-UHFFFAOYSA-N",
+      "part_used": "aerial parts",
+      "concentration_notes": "Validated potent picornavirus and human rhinovirus replication inhibitor",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_EREMOPHILA_UNISA"
+    },
+    {
+      "organism_id": "ORG_PTEROCAULON_SPHACELATUM",
+      "inchikey": "RODXRVNMMDRFIK-UHFFFAOYSA-N",
+      "part_used": "aerial parts",
+      "concentration_notes": "Characteristic Pterocaulon coumarin",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_EREMOPHILA_UNISA"
+    },
+    {
+      "organism_id": "ORG_TINOSPORA_SMILACINA",
+      "inchikey": "AALLCALQGXXWNA-DURQJQQASA-N",
+      "part_used": "stems",
+      "concentration_notes": "Anti-inflammatory furanoditerpenoid lactone",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_TINOSPORA_SMILACINA",
+      "inchikey": "QUCQEUCGKKTEBI-UHFFFAOYSA-N",
+      "part_used": "stems",
+      "concentration_notes": "Antimicrobial protoberberine isoquinoline alkaloid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_ALPHITONIA_EXCELSA",
+      "inchikey": "QGJZLNKBHJESQX-FZFNOLFKSA-N",
+      "part_used": "leaves and bark",
+      "concentration_notes": "Anti-inflammatory and antibacterial triterpenoid isolated by Macquarie University",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_ALPHITONIA_EXCELSA",
+      "inchikey": "MQYXUWHLBZFQQO-QGTGJCAVSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Wound-healing triterpenoid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_ALPHITONIA_EXCELSA",
+      "inchikey": "REFJWTPEDVJJIY-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antioxidant flavonol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_ALPHITONIA_EXCELSA",
+      "inchikey": "IYRMWMYZSQPJKC-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antioxidant flavonol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_CYMBOPOGON_AMBIGUUS",
+      "inchikey": "RRAFCDWBNXTKKO-UHFFFAOYSA-N",
+      "part_used": "leaves and roots",
+      "concentration_notes": "Validated antiplatelet and serotonin-release inhibitor comparable to aspirin in headache models",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_CYMBOPOGON_AMBIGUUS",
+      "inchikey": "DTGKSKDOIYIVQL-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Aromatic monoterpene decongestant",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_KUNZEA_AMBIGUA",
+      "inchikey": "GRWFGVWFFZKLTI-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Anti-inflammatory bicyclic monoterpene",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_KUNZEA_AMBIGUA",
+      "inchikey": "WEEGYLXZBRQIMU-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Analgesic and decongestant oxide",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_KUNZEA_AMBIGUA",
+      "inchikey": "AYXPYQRXGNDJFU-QTPLKFIXSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antimicrobial sesquiterpene alcohol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_KUNZEA_AMBIGUA",
+      "inchikey": "AYXPYQRXGNDJFU-IMNVLQEYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Anti-inflammatory sesquiterpene alcohol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_CARPOBROTUS_ROSSII",
+      "inchikey": "PFTAWBLQPZVEMU-UKRRQHHQSA-N",
+      "part_used": "succulent leaves",
+      "concentration_notes": "Antioxidant flavan-3-ol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_BUSH"
+    },
+    {
+      "organism_id": "ORG_CARPOBROTUS_ROSSII",
+      "inchikey": "IKGXIBQEEMLURG-NVPNHPEKSA-N",
+      "part_used": "succulent leaves",
+      "concentration_notes": "Vascular-soothing flavonoid glycoside",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_BUSH"
+    },
+    {
+      "organism_id": "ORG_CARPOBROTUS_ROSSII",
+      "inchikey": "OYHQOLUKZRVURQ-HZJYTTRNSA-N",
+      "part_used": "succulent leaves",
+      "concentration_notes": "Skin-barrier fatty acid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_BUSH"
+    },
+    {
+      "organism_id": "ORG_GEIJERA_PARVIFLORA",
+      "inchikey": "PXNMNABLQWUMCX-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Validated prostaglandin E2 inhibiting quinolone alkaloid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_ALSTONIA_CONSTRICTA",
+      "inchikey": "QEVHRUUCFGRFIF-MDEJGZGSSA-N",
+      "part_used": "root bark",
+      "concentration_notes": "Validated vesicular monoamine transporter 2 (SLC18A2) inhibitor shared across Ayurveda, African, and Australian traditions",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_ALSTONIA_CONSTRICTA",
+      "inchikey": "WYTGDNHDOZPMIW-RCBQFDQVSA-N",
+      "part_used": "bark",
+      "concentration_notes": "Neuroactive beta-carboline indole alkaloid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_DUBOISIA_MYOPOROIDES",
+      "inchikey": "STECJAGHUSJQJN-USLFZFAMSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "World-leading botanical source of clinical antimuscarinic scopolamine",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_DUBOISIA_MYOPOROIDES",
+      "inchikey": "RKUNBYITZUJHSG-VFSICIBPSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Potent muscarinic receptor antagonist tropane alkaloid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CITRIODORA",
+      "inchikey": "NEHNMFOYXAPHSD-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Major antimicrobial and mosquito-repellent monoterpene aldehyde",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CITRIODORA",
+      "inchikey": "QMVPMAAFGQKVCJ-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Soothing antimicrobial monoterpene alcohol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_MELALEUCA_QUINQUENERVIA",
+      "inchikey": "WEEGYLXZBRQIMU-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Respiratory decongestant and anti-inflammatory oxide",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_MELALEUCA_QUINQUENERVIA",
+      "inchikey": "AYXPYQRXGNDJFU-IMNVLQEYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Anti-inflammatory sesquiterpene alcohol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_MELALEUCA_QUINQUENERVIA",
+      "inchikey": "FQTLCLSUCSAZDY-SDNWHVSQSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antimicrobial sesquiterpene",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_SMILAX_GLYCIPHYLLA",
+      "inchikey": "GLLUYNRFPAMGQR-PPNXFBDMSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Characteristic sweet-tasting dihydrochalcone glycoside of Smilax glyciphylla",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_SMILAX_GLYCIPHYLLA",
+      "inchikey": "VGEREEWJJVICBM-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antioxidant and glucose-modulating dihydrochalcone aglycone",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_CLERODENDRUM_FLORIBUNDUM",
+      "inchikey": "JVXZRQGOGOXCEC-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Anti-inflammatory flavone characteristic of Clerodendrum",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_CLERODENDRUM_FLORIBUNDUM",
+      "inchikey": "IQPNAANSBPBGFQ-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Anti-inflammatory flavone",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "inchikey": "POIARNZEYGURDG-FNORWQNLSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Bioactive anti-inflammatory and antispasmodic volatile norisoprenoid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "inchikey": "RRAFCDWBNXTKKO-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Analgesic and prostaglandin-inhibiting phenylpropanoid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE",
+      "inchikey": "REFJWTPEDVJJIY-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Antioxidant flavonoid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_CLEOME_VISCOSA",
+      "inchikey": "OCBGWPJNUZMLCA-NVXWUHKLSA-N",
+      "part_used": "seeds and leaves",
+      "concentration_notes": "Immunomodulatory, analgesic, and hepatoprotective coumarinolignoid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_CLEOME_VISCOSA",
+      "inchikey": "REFJWTPEDVJJIY-UHFFFAOYSA-N",
+      "part_used": "aerial parts",
+      "concentration_notes": "Anti-inflammatory flavonol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_CRINUM_PEDUNCULATUM",
+      "inchikey": "XGVJWXAYKUHDOO-DANNLKNASA-N",
+      "part_used": "bulbs and leaves",
+      "concentration_notes": "Toxic emetic and antiviral Amaryllidaceae alkaloid; external use only",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_NAUCLEA_ORIENTALIS",
+      "inchikey": "LBRPLJCNRZUXLS-IUNANRIWSA-N",
+      "part_used": "inner bark",
+      "concentration_notes": "Major bitter antimalarial and anti-inflammatory indole alkaloid glucoside",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_HIBISCUS_TILIACEUS",
+      "inchikey": "YRRAGUMVDQQZIY-UHFFFAOYSA-N",
+      "part_used": "flowers and leaves",
+      "concentration_notes": "Antioxidant and antimicrobial hexahydroxyflavone",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_HIBISCUS_TILIACEUS",
+      "inchikey": "REFJWTPEDVJJIY-UHFFFAOYSA-N",
+      "part_used": "leaves",
+      "concentration_notes": "Anti-inflammatory flavonol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_YAEGL_MACQUARIE"
+    },
+    {
+      "organism_id": "ORG_ACACIA_TETRAGONOPHYLLA",
+      "inchikey": "PFTAWBLQPZVEMU-DZGCQCFKSA-N",
+      "part_used": "root bark",
+      "concentration_notes": "Astringent antimicrobial flavan-3-ol tannin monomer",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_ACACIA_TETRAGONOPHYLLA",
+      "inchikey": "LNTHITQWFMADLM-UHFFFAOYSA-N",
+      "part_used": "root bark",
+      "concentration_notes": "Antiseptic phenolic acid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_NT_PHARMACOPOEIA"
+    },
+    {
+      "organism_id": "ORG_PETALOSTIGMA_PUBESCENS",
+      "inchikey": "AFSDNFLWKVMVRB-UHFFFAOYSA-N",
+      "part_used": "fruit and bark",
+      "concentration_notes": "Antimicrobial and antioxidant polyphenol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_PETALOSTIGMA_PUBESCENS",
+      "inchikey": "LNTHITQWFMADLM-UHFFFAOYSA-N",
+      "part_used": "fruit and bark",
+      "concentration_notes": "Astringent antibacterial phenolic acid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_PETALOSTIGMA_PUBESCENS",
+      "inchikey": "PFTAWBLQPZVEMU-DZGCQCFKSA-N",
+      "part_used": "bark",
+      "concentration_notes": "Tannin polyphenol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_CYCAS_MEDIA",
+      "inchikey": "YHLRMABUJXBLCK-LBCXAKKBSA-N",
+      "part_used": "raw seed kernel",
+      "concentration_notes": "LETHAL water-soluble neurotoxic and hepatotoxic azoxyglycoside removed by running-water leaching",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_TOXICOLOGY"
+    },
+    {
+      "organism_id": "ORG_ERYTHROPHLEUM_CHLOROSTACHYS",
+      "inchikey": "COAPCKUZMKOWBC-ZEJGPHSTSA-N",
+      "part_used": "bark and leaves",
+      "concentration_notes": "Lethal digitalis-like cardiotoxic diterpenoid alkaloid inhibiting sodium-potassium adenosine triphosphatase",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_TOXICOLOGY"
+    },
+    {
+      "organism_id": "ORG_EXCOECARIA_AGALLOCHA",
+      "inchikey": "CBDIJHBGVGPIIE-MCDHERAVSA-N",
+      "part_used": "milky latex",
+      "concentration_notes": "Potent caustic protein kinase C activating tigliane diterpene core",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_TOXICOLOGY"
+    },
+    {
+      "organism_id": "ORG_DROMAIUS_NOVAEHOLLANDIAE",
+      "inchikey": "ZQPPMHVWECSIRJ-KTKRTIGZSA-N",
+      "part_used": "adipose oil",
+      "concentration_notes": "Primary deep-penetrating omega-9 fatty acid (~45 to 50 percent)",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY"
+    },
+    {
+      "organism_id": "ORG_DROMAIUS_NOVAEHOLLANDIAE",
+      "inchikey": "OYHQOLUKZRVURQ-HZJYTTRNSA-N",
+      "part_used": "adipose oil",
+      "concentration_notes": "Anti-inflammatory omega-6 essential fatty acid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY"
+    },
+    {
+      "organism_id": "ORG_DROMAIUS_NOVAEHOLLANDIAE",
+      "inchikey": "IPCSVZSSVZVIGE-UHFFFAOYSA-N",
+      "part_used": "adipose oil",
+      "concentration_notes": "Skin-conditioning lipid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY"
+    },
+    {
+      "organism_id": "ORG_TETRAGONULA_CARBONARIA",
+      "inchikey": "NMELTECMHKKXLF-DGQJZECASA-N",
+      "part_used": "stingless bee honey",
+      "concentration_notes": "Rare low-glycemic, non-cariogenic disaccharide discovered by University of Queensland",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY"
+    },
+    {
+      "organism_id": "ORG_TETRAGONULA_CARBONARIA",
+      "inchikey": "URFCJEUYXNAHFI-ZDUSSCGKSA-N",
+      "part_used": "cerumen propolis",
+      "concentration_notes": "Antimicrobial and wound-healing flavanone",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA",
+      "inchikey": "AFSDNFLWKVMVRB-UHFFFAOYSA-N",
+      "part_used": "kino resin",
+      "concentration_notes": "Antimicrobial astringent polyphenol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA",
+      "inchikey": "LNTHITQWFMADLM-UHFFFAOYSA-N",
+      "part_used": "kino resin",
+      "concentration_notes": "Antiseptic phenolic acid",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA",
+      "inchikey": "PFTAWBLQPZVEMU-DZGCQCFKSA-N",
+      "part_used": "kino resin",
+      "concentration_notes": "Condensed tannin building block",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
+    },
+    {
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA",
+      "inchikey": "PADQINQHPQKXNL-LSDHHAIUSA-N",
+      "part_used": "kino resin",
+      "concentration_notes": "Antibacterial dihydroflavonol",
+      "is_primary_active": 1,
+      "evidence_tier": "phytochemical_isolation",
+      "source_id": "SRC_LASSAK_MCCARTHY"
     }
   ],
   "formulations": [
@@ -14745,6 +16690,633 @@
       "toxicity_and_contraindications": "Monitor with antidiabetic and antihypertensive medications; avoid high oil doses in pregnancy.",
       "evidence_tier": "human_clinical",
       "source_id": "SRC_API_AYURVEDA"
+    },
+    {
+      "formulation_id": "FORM_AUS_IRMANGKA",
+      "name": "Irmangka-irmangka (Eremophila alternifolia) Healing Balm and Leaf Infusion",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "aromatic leaves and leafy twigs",
+      "preparation_method": "Leaves crushed and infused in warm animal fat or emu oil for topical balm, steeped in hot water for antiseptic wash, or brewed as dilute aromatic tea.",
+      "processing_required": "Use clean mature desert leaves; apply cooled washes or oil balms externally for wounds and dilute infusions carefully for short-term respiratory support.",
+      "vehicle_anupana": "Rendered emu oil carrier for balm, or warm spring water for wash and infusion.",
+      "route": "topical",
+      "administration_timing": "Applied twice daily to chest, joints, or skin sores, or inhaled as warm steam.",
+      "traditional_dosage_reference": "Northern Territory Aboriginal Pharmacopoeia and Central Australian Bush Medicine monograph.",
+      "traditional_indication": "Colds, chest congestion, deep coughs, headaches, rheumatism, infected sores, skin inflammation, and general debility.",
+      "modern_symptom_mapping": "Anti-inflammatory, antimicrobial, and cardiovascular modulatory actions linked to verbascoside (acteoside) and volatile terpenes.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Topical balms and dilute inhalations are broadly well tolerated; verbascoside modulates heart rate in animal assays, so avoid concentrated internal extracts in cardiovascular conditions without clinical guidance.",
+      "evidence_tier": "in_vivo_animal",
+      "source_id": "SRC_EREMOPHILA_UNISA",
+      "organism_id": "ORG_EREMOPHILA_ALTERNIFOLIA"
+    },
+    {
+      "formulation_id": "FORM_AUS_BUDDHAWOOD",
+      "name": "Budda (Eremophila mitchellii) Aromatic Heartwood Smoke and Rheumatism Oil Rub",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "aromatic resinous heartwood and leaves",
+      "preparation_method": "Resinous wood burned gently for calming aromatic smoke or steam-distilled and diluted in carrier oil for joint massage.",
+      "processing_required": "EXTERNAL AND AROMATIC USE ONLY: Dilute essential oil to 1 to 2 percent in carrier oil before dermal application.",
+      "vehicle_anupana": "Carrier oil for topical massage or open-air aromatic smoke.",
+      "route": "topical",
+      "administration_timing": "Evening joint rub or ceremonial calming smoke.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy).",
+      "traditional_indication": "Rheumatic joint aches, muscular stiffness, skin sores, insect deterrence, and stress relief.",
+      "modern_symptom_mapping": "Antimicrobial, insect-repellent, and anti-inflammatory sesquiterpenoid activity driven by eremophilone.",
+      "safety_severity": "moderate",
+      "toxicity_and_contraindications": "External aromatic use only; undiluted essential oil can irritate skin and should never be ingested internally.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_EREMOPHILA_MITCHELLII"
+    },
+    {
+      "formulation_id": "FORM_AUS_GUMBIGUMBI",
+      "name": "Gumbi Gumbi (Pittosporum angustifolium) Bitter Leaf Wash and Tonic Infusion",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "leaves, twigs, and crushed seeds",
+      "preparation_method": "Leaves steeped in hot water for bitter antiseptic wash, warm postnatal compress, or dilute herbal tea; crushed seeds mixed into topical skin salve.",
+      "processing_required": "Use mild aqueous leaf infusions; high saponin content makes strong decoctions intensely bitter and mildly irritating to an empty stomach.",
+      "vehicle_anupana": "Warm water infusion or topical poultice compress.",
+      "route": "oral",
+      "administration_timing": "External skin wash twice daily, or small dilute cup after meals during colds.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy) and Central Australian Ethnobotany.",
+      "traditional_indication": "Eczema, itchy skin eruptions, coughs, chest colds, cramps, postnatal recovery compresses, and general immune resilience.",
+      "modern_symptom_mapping": "Cytokine-modulating anti-inflammatory activity, Proteus mirabilis inhibition, and potent antioxidant triterpenoid saponin profile.",
+      "safety_severity": "moderate",
+      "toxicity_and_contraindications": "Rich in bitter triterpenoid saponins (~4% leaf dry weight) that can cause nausea or mild gastrointestinal upset in large concentrated doses; avoid concentrated internal capsules in pregnancy.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_PITTOSPORUM_ANGUSTIFOLIUM"
+    },
+    {
+      "formulation_id": "FORM_AUS_MAROONBUSH",
+      "name": "Maroon Bush (Scaevola spinescens) Root Bark and Stem Decoction",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "root bark, woody stems, and leaves",
+      "preparation_method": "Crushed root bark or stems gently simmered in water for oral decoction or cooled skin wash; whole bush steamed for inhalation.",
+      "processing_required": "Strain thoroughly through fine mesh to remove sharp spines and woody fibers before topical or internal research evaluation.",
+      "vehicle_anupana": "Plain warm water decoction.",
+      "route": "oral",
+      "administration_timing": "Traditional short-course decoction or topical wash for skin lesions.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy) and Western Australian Bush Medicine records.",
+      "traditional_indication": "Colds, fevers, stomach pain, urinary tract discomfort, boils, tinea skin infections, and traditional supportive tonics.",
+      "modern_symptom_mapping": "Antioxidant, antibacterial, and anti-inflammatory coumarin and triterpenoid bioactivity.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Aqueous extracts showed low acute toxicity in laboratory screenings, though clinical oncology or long-term human efficacy trials are not established; never substitute for clinical cancer therapy.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_SCAEVOLA_SPINESCENS"
+    },
+    {
+      "formulation_id": "FORM_AUS_APPLEBUSH",
+      "name": "Intiyankwe (Pterocaulon sphacelatum) Aromatic Steam Inhalation and Antiviral Wash",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fragrant leaves and flowering tops",
+      "preparation_method": "Fresh leafy stems placed over warm embers for aromatic inhalation, steeped in boiling water for nasal steam, or cooled for topical skin wash.",
+      "processing_required": "Use fresh fragrant aerial parts; inhale gentle warm steam rather than dense smoke.",
+      "vehicle_anupana": "Boiling water steam or cooled aqueous skin wash.",
+      "route": "inhalation",
+      "administration_timing": "Inhaled during acute upper respiratory colds and sinus congestion.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Common colds, blocked sinuses, chest congestion, headaches, fevers, and infected skin sores.",
+      "modern_symptom_mapping": "Direct antiviral inhibition of human rhinovirus and poliovirus replication by chrysosplenol C (University of South Australia validation).",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Generally well tolerated for steam inhalation and external washes; caution in individuals with Asteraceae family pollen allergies.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_EREMOPHILA_UNISA",
+      "organism_id": "ORG_PTEROCAULON_SPHACELATUM"
+    },
+    {
+      "formulation_id": "FORM_AUS_SNAKEVINE",
+      "name": "Oondal (Tinospora smilacina) Pounded Warm Vine Poultice and Headache Wrap",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fleshy woody stems and sap",
+      "preparation_method": "Fresh stems pounded to release cooling mucilaginous sap, gently warmed, and bound directly over aching joints, wounds, or around the forehead for severe headaches.",
+      "processing_required": "EXTERNAL POULTICE TRADITION: Pound fresh stem cleanly and apply topically; avoid unsupervised concentrated internal ingestion.",
+      "vehicle_anupana": "Fresh natural stem sap applied directly or wrapped with paperbark.",
+      "route": "topical",
+      "administration_timing": "Applied directly during acute migraine, rheumatic flare, or inflammatory wound swelling.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Rheumatoid and osteoarthritic joint pain, severe headaches, limb swelling, infected cuts, and snakebite first-aid washes.",
+      "modern_symptom_mapping": "Validated cyclooxygenase and inflammatory cytokine suppression supporting anti-inflammatory and wound-healing efficacy (Charles Darwin University and Griffith University studies).",
+      "safety_severity": "moderate",
+      "toxicity_and_contraindications": "Topical stem poultices are well tolerated; internal consumption of concentrated Menispermaceae stem extracts carries rare idiosyncratic hepatotoxicity cautions similar to related Tinospora species.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_TINOSPORA_SMILACINA"
+    },
+    {
+      "formulation_id": "FORM_AUS_SOAPTREE",
+      "name": "Jalgany (Alphitonia excelsa) Foaming Antiseptic Leaf Wash and Bark Compress",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fresh leaves and inner bark",
+      "preparation_method": "Fresh leaves rubbed briskly with water to create a cleansing saponin lather applied directly to boils, infected wounds, and skin sores; warm leaf infusion used as eye and body wash.",
+      "processing_required": "EXTERNAL ANTISEPTIC WASH: Lather fresh leaves in clean water and rinse gently; do not ingest concentrated saponin washes.",
+      "vehicle_anupana": "Clean cool or warm water.",
+      "route": "topical",
+      "administration_timing": "Applied twice daily to skin lesions, boils, or muscular aches.",
+      "traditional_dosage_reference": "Yaegl Aboriginal Community and Macquarie University Monograph (Packer et al.).",
+      "traditional_indication": "Infected wounds, boils, bacterial skin sores, sore eyes, body aches, and natural antimicrobial skin hygiene.",
+      "modern_symptom_mapping": "Confirmed antibacterial activity against Staphylococcus aureus including methicillin-resistant strains and cyclooxygenase-2 inhibition via betulinic acid and saponins.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Safe for external skin cleansing; saponins can irritate mucous membranes or cause gastrointestinal upset if swallowed in quantity.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_YAEGL_MACQUARIE",
+      "organism_id": "ORG_ALPHITONIA_EXCELSA"
+    },
+    {
+      "formulation_id": "FORM_AUS_NATIVELEMONGRASS",
+      "name": "Australian Native Lemongrass (Cymbopogon ambiguus) Headache Infusion and Chest Steam",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fragrant leaves and aromatic root bases",
+      "preparation_method": "Crushed leaves and roots steeped in hot water for oral tea or inhaled as hot aromatic vapor; rubbed onto chest and temples for pain relief.",
+      "processing_required": "Steep covered for 5 to 10 minutes to preserve volatile eugenol and borneol rather than prolonged boiling.",
+      "vehicle_anupana": "Hot water infusion or warm steam inhalation.",
+      "route": "oral",
+      "administration_timing": "Taken warm at onset of migraine headache, chest cold, or muscular cramps.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Migraine and tension headaches, chest infections, colds, influenza, sore throats, and abdominal or muscle cramps.",
+      "modern_symptom_mapping": "Validated inhibition of human platelet aggregation and serotonin release by eugenol and phenylpropenoids (Griffith University pharmacology study).",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Eugenol exerts mild antiplatelet effects; use caution alongside anticoagulants or antiplatelet drugs such as warfarin or clopidogrel.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_CYMBOPOGON_AMBIGUUS"
+    },
+    {
+      "formulation_id": "FORM_AUS_KUNZEA",
+      "name": "White Kunzea (Kunzea ambigua) Crushed Foliage Poultice and Joint Massage Oil",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "aromatic leaves and terminal branchlets",
+      "preparation_method": "Crushed fresh foliage applied directly to irritated skin or steam-distilled essential oil diluted in carrier oil for joint and muscle massage.",
+      "processing_required": "EXTERNAL TOPICAL USE ONLY: Dilute distilled Kunzea oil to 2 to 5 percent in vegetable or emu carrier oil.",
+      "vehicle_anupana": "Carrier oil or direct crushed fresh leaf poultice.",
+      "route": "topical",
+      "administration_timing": "Massaged gently onto sore joints, inflamed muscles, or insect bites twice daily.",
+      "traditional_dosage_reference": "Australian Therapeutic Goods Administration listed traditional topical ingredient and Tasmanian ethnobotany.",
+      "traditional_indication": "Joint inflammation, arthritis stiffness, muscular aches, itchy skin irritation, minor cuts, and insect bites.",
+      "modern_symptom_mapping": "Anti-inflammatory, mild analgesic, and antimicrobial sesquiterpene synergy (alpha-pinene, 1,8-cineole, globulol, and viridiflorol).",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Topical external use only; never ingest essential oil orally and keep away from eyes and young children.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_KUNZEA_AMBIGUA"
+    },
+    {
+      "formulation_id": "FORM_AUS_KARKALLA",
+      "name": "Karkalla (Carpobrotus rossii) Fresh Succulent Leaf Sap Sting and Burn Gel",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fresh fleshy succulent leaves",
+      "preparation_method": "Snap fresh succulent leaf cleanly and squeeze cool clear sap directly onto insect bites, jellyfish stings, minor burns, or abrasions; diluted sap gargled for sore throat.",
+      "processing_required": "Use fresh clean coastal leaves rinsed of sea salt prior to snapping open.",
+      "vehicle_anupana": "Fresh raw succulent leaf juice.",
+      "route": "topical",
+      "administration_timing": "Applied immediately after stings, bites, sunburn, or minor skin trauma.",
+      "traditional_dosage_reference": "Aboriginal People and Their Plants (Philip Clarke) and University of Tasmania pharmacology studies.",
+      "traditional_indication": "Bluebottle and jellyfish stings, mosquito and midge bites, sunburn, minor cuts, skin rashes, and sore throats.",
+      "modern_symptom_mapping": "Validated antioxidant, antiplatelet, and anti-inflammatory polyphenol activity soothing acute cutaneous inflammation.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Very safe topical soothing agent; wash hands and wounds cleanly and seek urgent medical care for severe venomous marine stings.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_AUSTRALIAN_BUSH",
+      "organism_id": "ORG_CARPOBROTUS_ROSSII"
+    },
+    {
+      "formulation_id": "FORM_AUS_WILGA",
+      "name": "Wilga (Geijera parviflora) Crushed Leaf Toothache Analgesic Poultice",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "aromatic leaves",
+      "preparation_method": "Fresh leaves crushed or lightly roasted and placed externally against the jaw or packed briefly near an aching tooth without swallowing.",
+      "processing_required": "LOCALIZED EXTERNAL ANALGESIC ONLY: Do not swallow crushed leaf extracts or smoke heavily.",
+      "vehicle_anupana": "Direct crushed fresh leaf.",
+      "route": "topical",
+      "administration_timing": "Applied locally for acute toothache or localized musculoskeletal pain.",
+      "traditional_dosage_reference": "University of New England and Australian Medicinal Plants (Lassak and McCarthy).",
+      "traditional_indication": "Severe toothache, localized neuralgic pain, and ceremonial analgesic fumigation.",
+      "modern_symptom_mapping": "Direct inhibition of Prostaglandin E2 inflammatory pain signaling by flindersine and related quinolone alkaloids.",
+      "safety_severity": "moderate",
+      "toxicity_and_contraindications": "Contains bioactive quinolone alkaloids and coumarins (phototoxicity risk on sun-exposed skin); avoid internal ingestion and contraindicated in pregnancy.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_GEIJERA_PARVIFLORA"
+    },
+    {
+      "formulation_id": "FORM_AUS_BITTERBARK",
+      "name": "Australian Bitter Bark (Alstonia constricta) Febrifuge Bark Monograph",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "bitter inner stem and root bark",
+      "preparation_method": "Historical dilute aqueous bark infusion prepared as an intensely bitter febrifuge tonic.",
+      "processing_required": "STRICT PHARMACOGNOSY SUPERVISION: Contains potent antihypertensive and central nervous system indole alkaloids including reserpine; never self-administer.",
+      "vehicle_anupana": "Historical aqueous infusion record only.",
+      "route": "oral",
+      "administration_timing": "Historical ethnobotanical record only.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy) and Pharmacognosy Research.",
+      "traditional_indication": "Intermittent fevers, malarial chills, rheumatism, digestive debility, and bitter tonic.",
+      "modern_symptom_mapping": "Vesicular monoamine transporter 2 (SLC18A2) inhibition by reserpine (hypertension and tardive dyskinesia clinical pharmacology) and alstonine neuropharmacology.",
+      "safety_severity": "high",
+      "toxicity_and_contraindications": "Contains reserpine and neuroactive indole alkaloids: causes severe hypotension, bradycardia, central nervous system depression, and gastrointestinal ulceration; strictly contraindicated with monoamine oxidase inhibitors, antidepressants, or in pregnancy.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_ALSTONIA_CONSTRICTA"
+    },
+    {
+      "formulation_id": "FORM_AUS_CORKWOOD",
+      "name": "Ngmoo (Duboisia myoporoides) Tropane Alkaloid Ethnobotanical Monograph",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "leaves",
+      "preparation_method": "Historical Aboriginal pharmacognosy record documenting extreme physiological potency for pain suppression and fish-stupefying tidal pool harvests; modern source of clinical pharmaceutical scopolamine extraction.",
+      "processing_required": "CRITICAL TOXIC RAW PLANT: Raw leaves contain lethal concentrations of scopolamine and hyoscyamine; NEVER ingest, chew, or apply to eyes outside standardized pharmaceutical manufacturing.",
+      "vehicle_anupana": "Historical pharmacognosy record only; NEVER self-administer.",
+      "route": "topical",
+      "administration_timing": "Clinical pharmaceutical extraction reference only.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy) and Australian Pharmaceutical Pharmacognosy.",
+      "traditional_indication": "Historical extreme analgesic, sedative, and traditional fishing stupefacient; modern global botanical source of motion-sickness and ophthalmic scopolamine.",
+      "modern_symptom_mapping": "Competitive muscarinic acetylcholine receptor (CHRM1 and CHRM3) antagonism by scopolamine and hyoscyamine (approved for motion sickness, postoperative nausea, and smooth-muscle spasm).",
+      "safety_severity": "critical_toxic_raw",
+      "toxicity_and_contraindications": "FATAL ANTICHOLINERGIC POISONING HAZARD: Even small raw leaf contact or ingestion causes pupillary dilation, delirium, tachycardia, hyperthermia, seizures, and fatal respiratory failure; strictly contraindicated for any unsupervised use.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_DUBOISIA_MYOPOROIDES"
+    },
+    {
+      "formulation_id": "FORM_AUS_LEMONSCENTEDGUM",
+      "name": "Lemon-Scented Gum (Corymbia citriodora) Antiseptic Wash and Respiratory Steam",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fresh lemon-scented leaves",
+      "preparation_method": "Crushed leaves steeped in hot water for respiratory steam inhalation, cooled antimicrobial skin wash, or rubbed onto skin to deter biting insects.",
+      "processing_required": "EXTERNAL AND INHALATION USE ONLY: Do not ingest distilled essential oil.",
+      "vehicle_anupana": "Hot water steam or diluted carrier oil.",
+      "route": "inhalation",
+      "administration_timing": "Inhaled during upper respiratory congestion or applied externally outdoors.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy).",
+      "traditional_indication": "Colds, nasal congestion, bacterial skin washes, fungal foot infections, and mosquito deterrence.",
+      "modern_symptom_mapping": "Validated broad-spectrum antibacterial, antifungal, and insect-repellent activity driven by citronellal and citronellol.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Safe for steam inhalation and diluted external washes; undiluted essential oil can irritate skin or eyes and is toxic if swallowed.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_CORYMBIA_CITRIODORA"
+    },
+    {
+      "formulation_id": "FORM_AUS_PAPERBARK",
+      "name": "Broad-Leaved Paperbark (Melaleuca quinquenervia) Crushed Leaf Inhalation and Bark Dressing",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "crushed aromatic leaves and layered soft paperbark",
+      "preparation_method": "Crushed young leaves inhaled directly or steeped in boiling water for sinus steam; clean layered soft paperbark wrapped as sterile breathable bandage over poulticed wounds.",
+      "processing_required": "EXTERNAL AND INHALATION USE ONLY: Do not swallow concentrated leaf essential oils.",
+      "vehicle_anupana": "Boiling water steam or natural clean paperbark wrap.",
+      "route": "inhalation",
+      "administration_timing": "Inhaled for nasal congestion and headaches; bark dressing changed daily.",
+      "traditional_dosage_reference": "Yaegl Aboriginal Community and Macquarie University Monograph (Packer et al.).",
+      "traditional_indication": "Headaches, nasal congestion, colds, chest infections, muscular aches, and clean protective wound bandaging.",
+      "modern_symptom_mapping": "Antimicrobial, mucolytic, and anti-inflammatory activity of 1,8-cineole, viridiflorol, and nerolidol.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Safe for steam inhalation and external bark bandaging; keep cineole-rich essential oils away from infants' faces and never ingest concentrated oil.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_YAEGL_MACQUARIE",
+      "organism_id": "ORG_MELALEUCA_QUINQUENERVIA"
+    },
+    {
+      "formulation_id": "FORM_AUS_SWEETSARSAPARILLA",
+      "name": "Sweet Sarsaparilla (Smilax glyciphylla) Leaf Decoction Tonic",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fresh or dried sweet leaves",
+      "preparation_method": "Handful of leaves gently simmered in water for 10 minutes to yield a naturally sweet amber tonic infusion.",
+      "processing_required": "Standard aqueous leaf decoction; strain before drinking.",
+      "vehicle_anupana": "Plain warm water.",
+      "route": "oral",
+      "administration_timing": "Consumed warm as a restorative bush tea during convalescence or chest colds.",
+      "traditional_dosage_reference": "Yaegl Aboriginal Community and Macquarie University Monograph and Australian Medicinal Plants.",
+      "traditional_indication": "Chest tightness, coughs, scurvy prevention, general tonic cleansing, and mild wound washes.",
+      "modern_symptom_mapping": "Validated high antioxidant polyphenol activity and mild antimicrobial action linked to glycyphyllin and phloretin.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Broadly safe as a traditional herbal leaf tea; phloretin-related dihydrochalcones may mildly influence glucose transport so monitor blood sugar if taking antidiabetic drugs.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_YAEGL_MACQUARIE",
+      "organism_id": "ORG_SMILAX_GLYCIPHYLLA"
+    },
+    {
+      "formulation_id": "FORM_AUS_LOLLYBUSH",
+      "name": "Lolly Bush (Clerodendrum floribundum) Leaf Wash and Bark Poultice",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "leaves and inner bark",
+      "preparation_method": "Crushed leaves soaked in warm water as an external wash for aches and skin lesions, or mashed into a topical poultice.",
+      "processing_required": "External topical wash and poultice protocol.",
+      "vehicle_anupana": "Warm water wash.",
+      "route": "topical",
+      "administration_timing": "Applied externally as needed for body aches or skin irritation.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Muscular aches, sores, skin rashes, and respiratory congestion washes.",
+      "modern_symptom_mapping": "Anti-inflammatory and antioxidant flavonoid activity (scutellarein and luteolin).",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Traditional external wash is well tolerated; limited clinical safety data for internal consumption.",
+      "evidence_tier": "ethnobotanical_survey",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_CLERODENDRUM_FLORIBUNDUM"
+    },
+    {
+      "formulation_id": "FORM_AUS_BEACHMORNINGGLORY",
+      "name": "Kuuy Min-kut'n (Ipomoea pes-caprae) Heated Leaf Marine Sting Poultice",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fresh succulent coastal leaves",
+      "preparation_method": "Fresh thick leaves heated gently over campfire coals or crushed warm and pressed directly onto painful stonefish, stingray, or jellyfish stings and inflamed boils.",
+      "processing_required": "EXTERNAL POULTICE ONLY: Apply warmed leaves cleanly to affected skin; seek urgent emergency medical care for severe venomous marine envenomation.",
+      "vehicle_anupana": "Direct warm crushed leaf poultice.",
+      "route": "topical",
+      "administration_timing": "Applied immediately to marine stings, boils, or inflamed skin.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Stonefish, stingray, and jellyfish stings, boils, skin ulcers, dermatitis, and rheumatic joint swelling.",
+      "modern_symptom_mapping": "Validated neutralization of jellyfish venom dermatitis and prostaglandin synthesis inhibition via eugenol and beta-damascenone (clinical dermatology cream trials in Thailand and Australia).",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Broadly safe for external topical use; seeds and concentrated internal root extracts have strong purgative and uterotonic effects and are contraindicated in pregnancy.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE"
+    },
+    {
+      "formulation_id": "FORM_OCEANIA_POHUEHUE",
+      "name": "Hawaiian Pohuehue (Ipomoea pes-caprae) Coastal Joint and Wound Poultice",
+      "tradition": "Oceania and Pacific Island Traditional Medicine",
+      "part_used": "fresh leaves and young vine tips",
+      "preparation_method": "Crushed leaves bound as a warm poultice over swollen joints, sprains, and boils across Hawaiian and Polynesian coastal medicine.",
+      "processing_required": "External poultice protocol; avoid ingesting seeds.",
+      "vehicle_anupana": "Warm coconut oil or direct crushed leaves.",
+      "route": "topical",
+      "administration_timing": "Applied to inflamed joints or skin boils until swelling subsides.",
+      "traditional_dosage_reference": "Ethnobotany of Polynesia and Hawaiian Laau Lapaau compendium.",
+      "traditional_indication": "Sprains, broken bone swelling, arthritis, boils, and marine stings.",
+      "modern_symptom_mapping": "Anti-inflammatory and antihistamine cutaneous protection via beta-damascenone and eugenol.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Safe externally; internal ingestion of seeds or strong root decoctions is purgative and contraindicated in pregnancy.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_AUSTRALIAN_BUSH",
+      "organism_id": "ORG_IPOMOEA_PES_CAPRAE"
+    },
+    {
+      "formulation_id": "FORM_AUS_TICKWEED",
+      "name": "Tickweed (Cleome viscosa) Crushed Leaf Antiseptic and Rheumatic Poultice",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "fresh sticky leaves and stems",
+      "preparation_method": "Pungent fresh leaves crushed into a counter-irritant paste and applied externally to slow-healing wounds, ulcers, and rheumatic joints.",
+      "processing_required": "EXTERNAL POULTICE ONLY: Remove poultice promptly if counter-irritant redness becomes intense.",
+      "vehicle_anupana": "Direct crushed leaf paste.",
+      "route": "topical",
+      "administration_timing": "Applied briefly to affected joints or chronic skin sores.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Slow-healing wounds, bacterial skin sores, headaches, and rheumatic limb pain.",
+      "modern_symptom_mapping": "Antimicrobial, analgesic, and anti-inflammatory coumarinolignoid (cleomiscosin A) activity.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Fresh pungent leaves can act as a mild rubefacient/skin irritant on sensitive skin; avoid contact with eyes.",
+      "evidence_tier": "in_vivo_animal",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_CLEOME_VISCOSA"
+    },
+    {
+      "formulation_id": "FORM_AYUR_TILAPARNI",
+      "name": "Tilaparni Patra Swarasa (Cleome viscosa Classical Ayurvedic Leaf Juice)",
+      "tradition": "Ayurveda",
+      "part_used": "fresh leaves and seeds",
+      "preparation_method": "Warm expressed leaf juice used externally for earache and chronic skin wounds; roasted seeds used as carminative spice.",
+      "processing_required": "Strain warm leaf juice carefully before external ear or wound application; never apply into a perforated eardrum.",
+      "vehicle_anupana": "Sesame oil base for external Kalka or warm expressed juice.",
+      "route": "topical",
+      "administration_timing": "External application as needed.",
+      "traditional_dosage_reference": "Bhavaprakasha Nighantu and Ayurvedic Materia Medica.",
+      "traditional_indication": "Karnashula (earache), Vrana (infected wounds), Krimiroga (worms), and Sandhishula (joint pain).",
+      "modern_symptom_mapping": "Analgesic, antimicrobial, and hepatoprotective coumarinolignoid pharmacology.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Never instill drops into an ear with suspected eardrum perforation; avoid high-dose crude seed extracts in pregnancy.",
+      "evidence_tier": "in_vivo_animal",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_CLEOME_VISCOSA"
+    },
+    {
+      "formulation_id": "FORM_AUS_SWAMPLILY",
+      "name": "Swamp Lily (Crinum pedunculatum) External Marine Sting Bulb Rub",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "crushed fresh bulb and leaf base sap",
+      "preparation_method": "Fresh fleshy bulb or leaf base split and rubbed strictly externally onto skin stung by box jellyfish or marine organisms.",
+      "processing_required": "STRICTLY EXTERNAL ONLY: Bulbs contain toxic emetic alkaloid lycorine; NEVER ingest any part of the plant and wash hands thoroughly after handling.",
+      "vehicle_anupana": "Raw crushed bulb sap externally only.",
+      "route": "topical",
+      "administration_timing": "Emergency field first-aid context only (always seek immediate clinical care for box jellyfish stings).",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy) and Queensland Ethnobotanical Records.",
+      "traditional_indication": "Marine box jellyfish sting pain and localized inflammatory skin swelling.",
+      "modern_symptom_mapping": "Amaryllidaceae alkaloid (lycorine) anti-inflammatory and antiviral pharmacology; strictly non-edible.",
+      "safety_severity": "high",
+      "toxicity_and_contraindications": "TOXIC IF INGESTED: Lycorine causes violent vomiting, diarrhea, abdominal pain, and hypotension; sap can also cause contact dermatitis in sensitive individuals.",
+      "evidence_tier": "ethnobotanical_survey",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_CRINUM_PEDUNCULATUM"
+    },
+    {
+      "formulation_id": "FORM_AUS_LEICHHARDTTREE",
+      "name": "Leichhardt Tree (Nauclea orientalis) Bitter Inner Bark Wash and Infusion",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "bitter inner yellow bark",
+      "preparation_method": "Inner bark soaked in warm water as an antiseptic wash for animal bites and wounds, or prepared historically as a very dilute bitter emetic infusion for stomach poisoning.",
+      "processing_required": "Use strictly as an external antiseptic wash in modern research; internal bark extracts are strongly emetic.",
+      "vehicle_anupana": "Warm water wash.",
+      "route": "topical",
+      "administration_timing": "Applied externally to wounds or bites.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Stomach aches, traditional emetic cleansing, fevers, skin wounds, and bite washes.",
+      "modern_symptom_mapping": "Antimalarial, antimicrobial, and anti-inflammatory indole alkaloid (strictosamide) activity.",
+      "safety_severity": "moderate",
+      "toxicity_and_contraindications": "Bitter bark extracts induce vomiting and contain bioactive indole alkaloids; avoid internal self-administration and strictly contraindicated in pregnancy.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_NAUCLEA_ORIENTALIS"
+    },
+    {
+      "formulation_id": "FORM_AUS_SEAHIBISCUS",
+      "name": "Yugam (Hibiscus tiliaceus) Inner Bark Mucilage and Leaf Wound Poultice",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "inner bark mucilage and fresh young leaves",
+      "preparation_method": "Inner bark soaked in water to extract soothing slimy mucilage applied over cuts, boils, and inflamed wounds, or fresh leaves warmed as protective poultice.",
+      "processing_required": "Use clean inner bark and fresh water.",
+      "vehicle_anupana": "Natural aqueous bark mucilage.",
+      "route": "topical",
+      "administration_timing": "Applied directly to wounds, boils, or inflamed skin.",
+      "traditional_dosage_reference": "Yaegl Aboriginal Community and Macquarie University Monograph (Packer et al.).",
+      "traditional_indication": "Skin cuts, boils, burns, irritated sores, and cooling wound dressings.",
+      "modern_symptom_mapping": "Mucilage barrier soothing coupled with gossypetin and quercetin antioxidant and antimicrobial activity.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Very well tolerated externally; internal flower/bark decoctions have traditional labor-inducing uses in Pacific traditions so avoid internal extracts during pregnancy.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_YAEGL_MACQUARIE",
+      "organism_id": "ORG_HIBISCUS_TILIACEUS"
+    },
+    {
+      "formulation_id": "FORM_OCEANIA_HAU",
+      "name": "Polynesian Hau (Hibiscus tiliaceus) Inner Bark Demulcent Infusion",
+      "tradition": "Oceania and Pacific Island Traditional Medicine",
+      "part_used": "inner bark mucilage and flower buds",
+      "preparation_method": "Cold-water inner bark infusion strained to yield a soothing demulcent drink for sore throats and digestive heat, or applied topically to boils.",
+      "processing_required": "Strain cleanly through woven cloth.",
+      "vehicle_anupana": "Cool freshwater infusion.",
+      "route": "oral",
+      "administration_timing": "Small cooling draughts or external poultice.",
+      "traditional_dosage_reference": "Pacific Island Ethnobotany and Hawaiian Laau Lapaau traditions.",
+      "traditional_indication": "Sore throats, dry cough, gastrointestinal irritation, skin boils, and traditional birthing lubricant.",
+      "modern_symptom_mapping": "Polysaccharide mucilage demulcent and flavonol (gossypetin) anti-inflammatory protection.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Avoid internal uterine-stimulating bark infusions during pregnancy except under clinical supervision.",
+      "evidence_tier": "ethnobotanical_survey",
+      "source_id": "SRC_AUSTRALIAN_BUSH",
+      "organism_id": "ORG_HIBISCUS_TILIACEUS"
+    },
+    {
+      "formulation_id": "FORM_AUS_DEADFINISH",
+      "name": "Kurara (Acacia tetragonophylla) Inner Root Bark Antiseptic Wash",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "inner root bark (and historically sharp phyllodes for localized mechanical wart treatment)",
+      "preparation_method": "Inner bark stripped from roots and steeped or gently boiled in water to create a dark tannin-rich antiseptic wash applied to cuts, boils, and skin sores.",
+      "processing_required": "EXTERNAL ANTISEPTIC WASH: Strain out bark fibers cleanly before bathing wounds.",
+      "vehicle_anupana": "Warm aqueous root bark infusion.",
+      "route": "topical",
+      "administration_timing": "Bathed onto infected cuts, sores, or boils twice daily.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Cuts, boils, septic skin sores, cough infusions (dilute), and traditional localized mechanical wart removal.",
+      "modern_symptom_mapping": "Astringent antimicrobial wound-barrier action of condensed catechin tannins and gallic acid.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "External root-bark washes are safe; do not attempt mechanical needle-phyllode wart piercing without sterile clinical care due to secondary infection risk.",
+      "evidence_tier": "ethnobotanical_survey",
+      "source_id": "SRC_NT_PHARMACOPOEIA",
+      "organism_id": "ORG_ACACIA_TETRAGONOPHYLLA"
+    },
+    {
+      "formulation_id": "FORM_AUS_QUININEBUSH",
+      "name": "Quinine Bush (Petalostigma pubescens) Bitter Fruit Toothache and Antiseptic Wash",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "bitter fruit pulp and inner bark",
+      "preparation_method": "Fresh ripe fruit held briefly in the mouth against an aching tooth and spat out (never swallowed), or bark and crushed fruit infused in water as a strained antimicrobial skin wash.",
+      "processing_required": "DO NOT SWALLOW SEEDS OR CONCENTRATED FRUIT PULP: Use strictly as a spit-out oral rinse or strained external skin wash.",
+      "vehicle_anupana": "Clean warm water infusion.",
+      "route": "topical",
+      "administration_timing": "Brief localized rinse for toothache or external wash for skin sores.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy) and Griffith University antimicrobial screening.",
+      "traditional_indication": "Toothache relief, bacterial skin infections, sore eyes (historically dilute), and bitter malaise washes.",
+      "modern_symptom_mapping": "Validated broad-spectrum antibacterial inhibition (including bacterial triggers of inflammation) driven by ellagic acid, gallic acid, and condensed tannins.",
+      "safety_severity": "moderate",
+      "toxicity_and_contraindications": "Intensely bitter fruits and seeds can cause severe gastrointestinal irritation if swallowed; never instill unsterile plant infusions into eyes.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_PETALOSTIGMA_PUBESCENS"
+    },
+    {
+      "formulation_id": "FORM_AUS_CYCAS_DETOX",
+      "name": "Ngathu (Cycas media) Multi-Day Running-Water Leaching Detoxification Protocol",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "seed kernels (ONLY after complete multi-day leaching and roasting)",
+      "preparation_method": "Raw seed kernels shelled, crushed or sliced thin to maximize surface area, placed in woven dilly bags submerged in flowing freshwater creeks for 3 to 7 days to leach water-soluble cycasin via solubility equilibrium, then ground and baked in hot coals.",
+      "processing_required": "CRITICAL MANDATORY DETOXIFICATION (ABORIGINAL LEACHING SHODHANA PARADIGM): Raw Cycas media kernels contain lethal neurotoxic and hepatotoxic cycasin; NEVER consume raw or inadequately leached seeds!",
+      "vehicle_anupana": "Flowing freshwater leaching followed by thorough coal roasting.",
+      "route": "oral",
+      "administration_timing": "Traditional nutritional staple ONLY after full elder-supervised detoxification.",
+      "traditional_dosage_reference": "Australian Museum Aboriginal Detoxification Chemistry Monograph.",
+      "traditional_indication": "Historical ceremonial nutrient-dense damper staple demonstrating advanced chemical detoxification of toxic flora.",
+      "modern_symptom_mapping": "Clinical toxicology paradigm of water-soluble azoxyglycoside (cycasin -> methylazoxymethanol) leaching and heat denaturation.",
+      "safety_severity": "critical_toxic_raw",
+      "toxicity_and_contraindications": "FATAL RAW LIVER AND NEUROTOXIN: Raw or improperly leached seeds cause acute hemorrhagic liver failure, severe vomiting, carcinogenesis, and delayed neurodegeneration; never attempt home detoxification.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_AUSTRALIAN_TOXICOLOGY",
+      "organism_id": "ORG_CYCAS_MEDIA"
+    },
+    {
+      "formulation_id": "FORM_AUS_COOKTOWNIRONWOOD",
+      "name": "Cooktown Ironwood (Erythrophleum chlorostachys) Cardiotoxic Alkaloid Monograph",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "bark and wood ash (historical highly restricted external/ethnobotanical record only)",
+      "preparation_method": "Strictly controlled historical ethnobotanical record documenting extreme cardiotoxicity and restricted external smoke or woodcraft use.",
+      "processing_required": "CRITICAL LETHAL CARDIOTOXIN: Contains fatal digitalis-like diterpenoid alkaloids (erythrophleine); NEVER ingest, brew, or apply crude extracts to broken skin!",
+      "vehicle_anupana": "Historical toxicology monograph only; NEVER self-administer.",
+      "route": "topical",
+      "administration_timing": "Toxicology reference record only.",
+      "traditional_dosage_reference": "Australian Medicinal Plants (Lassak and McCarthy) and Northern Territory Toxicology Records.",
+      "traditional_indication": "Historical restricted external counter-irritant and ceremonial woodcraft; major benchmark of Australian plant cardiotoxicology.",
+      "modern_symptom_mapping": "Potent cardiac sodium-potassium adenosine triphosphatase inhibition (digitalis-like positive inotropy and lethal arrhythmia mechanism) plus local anesthetic action.",
+      "safety_severity": "critical_toxic_raw",
+      "toxicity_and_contraindications": "FATAL CARDIAC ARREST HAZARD: Minute ingestion of leaves, bark, or decoction causes severe vomiting, cardiac conduction block, ventricular fibrillation, and death.",
+      "evidence_tier": "in_vivo_animal",
+      "source_id": "SRC_AUSTRALIAN_TOXICOLOGY",
+      "organism_id": "ORG_ERYTHROPHLEUM_CHLOROSTACHYS"
+    },
+    {
+      "formulation_id": "FORM_AUS_MILKYMANGROVE",
+      "name": "Milky Mangrove (Excoecaria agallocha) Caustic Latex Toxicology and Coastal Monograph",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "milky white latex sap (historical strictly diluted external/ethnobotanical record only)",
+      "preparation_method": "Historical Northern Australian coastal record of heavily diluted topical counter-irritant use for stubborn marine stings or fungal lesions and tidal-pool fish stupefaction.",
+      "processing_required": "CRITICAL OCULAR AND DERMAL HAZARD: Fresh milky sap causes severe skin blistering and corneal blindness upon eye contact; NEVER touch eyes, NEVER ingest, and handle only with protective eyewear in research.",
+      "vehicle_anupana": "Historical toxicology record only; NEVER self-administer.",
+      "route": "topical",
+      "administration_timing": "Toxicology reference record only.",
+      "traditional_dosage_reference": "Traditional Bush Medicines: An Aboriginal Pharmacopoeia (Northern Territory).",
+      "traditional_indication": "Historical stubborn skin sores, marine sting counter-irritant, and coastal fish-harvesting stupefacient.",
+      "modern_symptom_mapping": "Protein kinase C activation by tigliane diterpenoids (12-deoxyphorbol esters); studied in preclinical antiviral and dermatological toxicology.",
+      "safety_severity": "critical_toxic_raw",
+      "toxicity_and_contraindications": "SEVERE BLISTERING AND BLINDNESS RISK: Direct contact causes painful bullous dermatitis and acute keratoconjunctivitis; smoke from burning wood is also intensely irritating to eyes.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_AUSTRALIAN_TOXICOLOGY",
+      "organism_id": "ORG_EXCOECARIA_AGALLOCHA"
+    },
+    {
+      "formulation_id": "FORM_AUS_EMUOIL",
+      "name": "Kalaya (Dromaius novaehollandiae) Rendered Emu Oil Topical Rub and Herbal Carrier",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "rendered subcutaneous adipose oil",
+      "preparation_method": "Slowly rendered adipose oil massaged directly onto inflamed joints, burns, or dry wounds, or blended with crushed medicinal leaves (such as Eremophila alternifolia) as a transdermal salve carrier.",
+      "processing_required": "Use properly refined, hygienically rendered oil free of rancidity.",
+      "vehicle_anupana": "Used pure or infused with crushed bush medicine leaves.",
+      "route": "topical",
+      "administration_timing": "Massaged into joints, muscles, or healing skin twice daily.",
+      "traditional_dosage_reference": "Australian Aboriginal Zootherapy and University of Adelaide/Queensland Emu Oil Studies.",
+      "traditional_indication": "Arthritis, stiff joints, muscular aches, burns, sun protection, dry cracked skin, and transdermal herbal ointment carrier.",
+      "modern_symptom_mapping": "Validated topical anti-inflammatory, cyclooxygenase-modulating, and enhanced transdermal skin-penetration fatty acid profile (oleic, linoleic, and palmitic acids).",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Generally very safe topically with low comedogenicity; avoid applying unsterile oil to deep infected puncture wounds.",
+      "evidence_tier": "human_clinical",
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY",
+      "organism_id": "ORG_DROMAIUS_NOVAEHOLLANDIAE"
+    },
+    {
+      "formulation_id": "FORM_AUS_SUGARBAG",
+      "name": "Sugarbag (Tetragonula carbonaria) Native Stingless Bee Medicinal Honey and Propolis",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "pot-stored raw stingless bee honey and cerumen propolis",
+      "preparation_method": "Raw tangy honey consumed in small spoons for sore throats and coughs, or applied cleanly to minor cuts, itchy rashes, and topical skin sores; propolis resin used as antimicrobial sealant.",
+      "processing_required": "Harvest cleanly without destroying native brood; keep cool and dry to preserve natural antimicrobial activity.",
+      "vehicle_anupana": "Pure raw honey or warm water soothing throat drink.",
+      "route": "oral",
+      "administration_timing": "Taken by spoon for throat irritation or applied topically to superficial wounds.",
+      "traditional_dosage_reference": "University of Sydney and University of Queensland Native Stingless Bee Pharmacology Studies.",
+      "traditional_indication": "Sore throats, persistent coughs, infected skin sores, itchy dermatitis, and restorative high-energy bush medicine.",
+      "modern_symptom_mapping": "Confirmed broad-spectrum antibacterial activity (including non-peroxide inhibition of Staphylococcus aureus) plus low-glycemic antioxidant trehalulose and propolis flavanones.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "INFANT BOTULISM WARNING: Never give raw honey to infants under twelve months of age; avoid in individuals with bee product or resin allergies.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_AUSTRALIAN_ZOOTHERAPY",
+      "organism_id": "ORG_TETRAGONULA_CARBONARIA"
+    },
+    {
+      "formulation_id": "FORM_AUS_MARRIKINO",
+      "name": "Marri (Corymbia calophylla) Noongar Red Gum Kino Wound and Astringent Resin",
+      "tradition": "Australian Aboriginal Traditional Medicine",
+      "part_used": "exuded crimson kino resin",
+      "preparation_method": "Fresh or water-softened crimson kino resin dabbed directly onto cuts, burns, and skin sores to seal and disinfect wounds, or dissolved very thinly in water for short-term astringent diarrhea support.",
+      "processing_required": "Dissolve dried glassy kino completely in warm water before dilute oral or topical wash use; avoid excessive internal tannin doses.",
+      "vehicle_anupana": "Direct soft resin for wounds or dilute warm water.",
+      "route": "topical",
+      "administration_timing": "Applied directly to fresh cuts, abrasions, or aching teeth.",
+      "traditional_dosage_reference": "Noongar Bush Medicine Traditions and Australian Medicinal Plants (Lassak and McCarthy).",
+      "traditional_indication": "Open cuts, burns, skin infections, toothache, sore throats, and acute watery diarrhea (dilute astringent).",
+      "modern_symptom_mapping": "Validated antimicrobial barrier and astringent wound-healing pharmacology driven by ellagic acid, gallic acid, catechin tannins, and aromadendrin.",
+      "safety_severity": "low",
+      "toxicity_and_contraindications": "Very well tolerated externally; high internal tannin doses can cause constipation, gastric irritation, or reduce iron and oral medication absorption if taken simultaneously.",
+      "evidence_tier": "in_vitro",
+      "source_id": "SRC_LASSAK_MCCARTHY",
+      "organism_id": "ORG_CORYMBIA_CALOPHYLLA"
     }
   ],
   "protein_targets": [

@@ -18,16 +18,16 @@ The repository ships with a verified, pre-enriched SQLite database ([data/ethnop
 
 | Entity | Count | Notes |
 | --- | ---: | --- |
-| Organisms | 154 | All 4 kingdoms (`plant`, `fungus`, `animal`, `mineral`) |
-| Classical Formulations | 200 | 12 full-name medical traditions |
+| Organisms | 184 | All 4 kingdoms (`plant`, `fungus`, `animal`, `mineral`) |
+| Classical Formulations | 233 | 12 full-name medical traditions (104 Ayurveda, 43 Australian Aboriginal, 33 Traditional Chinese Medicine, and more) |
 | Ayurveda Dravyaguna Monographs | 101 | Includes complete Dashamoola and Visha / Upavisha Shodhana protocols |
-| Vernacular Translations | 265 | Multilingual names linked to species and tradition |
-| Cross-Cultural Concordance Species | 34 | Organisms documented across 2 to 4 medical traditions |
-| Canonical Molecules | 7,487 | Unified by 27-character Standard International Chemical Identifier Key |
-| Cross-Tradition Unified Molecules | 3,032 | Exact molecules independently shared across multiple traditions |
-| Protein Targets | 113 | Mapped to gene symbols and mechanisms of action |
-| Modern Diseases | 762 | Mapped to Experimental Factor Ontology / Mondo identifiers |
-| Target-Disease Repurposing Links | 1,082 | Scored associations from Open Targets and curated pharmacology |
+| Vernacular Translations | 323 | Multilingual names linked to species and tradition |
+| Cross-Cultural Concordance Species | 37 | Organisms documented across 2 to 4 medical traditions |
+| Canonical Molecules | 11,233 | Unified by 27-character Standard International Chemical Identifier Key |
+| Cross-Tradition Unified Molecules | 4,616 | Exact molecules independently shared across multiple traditions |
+| Protein Targets | 142 | Mapped to gene symbols and mechanisms of action |
+| Modern Diseases | 821 | Mapped to Experimental Factor Ontology / Mondo identifiers |
+| Target-Disease Repurposing Links | 1,346 | Scored associations from Open Targets and curated pharmacology |
 
 **Twelve Medical Traditions Included:**
 Ayurveda, Traditional Chinese Medicine, African Traditional Medicine, South American Traditional Medicine, Australian Aboriginal Traditional Medicine, Māori Traditional Medicine (Rongoā Māori), Oceania and Pacific Island Traditional Medicine, Unani Medicine, Siddha Medicine, Tibetan Medicine, Japanese Kampo Medicine, and European Herbal Medicine.
@@ -42,9 +42,9 @@ ethnopharma-kg/
 │   ├── main.py                      # FastAPI REST endpoints and Server-Sent Events streaming (/api/ask/stream)
 │   └── static/                      # Modern Web Explorer (index.html, styles.css, app.js)
 ├── data/
-│   ├── ethnopharma.db               # Pre-enriched SQLite Knowledge Graph (7.8 MB)
+│   ├── ethnopharma.db               # Pre-enriched SQLite Knowledge Graph (12 MB)
 │   ├── seed_ethnopharma.json        # Verified curated seed records across 12 traditions
-│   └── train_qlora_sample.jsonl     # 989 deterministic fine-tuning examples (English and Hindi)
+│   └── train_qlora_sample.jsonl     # 1,142 deterministic fine-tuning examples (English and Hindi)
 ├── db/
 │   ├── init_db.py                   # Idempotent SQLite schema initializer and seed loader
 │   ├── schema.sql                   # SQLite relational schema and concordance views
@@ -142,7 +142,7 @@ print('Downloaded sarvamai/sarvam-m to:', path)
 
 ### Step 3: Build (or Refresh) the Deterministic Fine-Tuning Dataset
 
-[data/train_qlora_sample.jsonl](data/train_qlora_sample.jsonl) already contains **989** verified training conversations. Whenever you add new herbs, formulations, or open datasets to SQLite, regenerate it with:
+[data/train_qlora_sample.jsonl](data/train_qlora_sample.jsonl) already contains **1,142** verified training conversations. Whenever you add new herbs, formulations, or open datasets to SQLite, regenerate it with:
 
 ```bash
 python training/build_training_dataset.py \
@@ -216,7 +216,7 @@ Open **http://127.0.0.1:8000**, click **Query and Database Sandbox**, flip **Use
 
 ## Host the Deterministic Web Explorer on GitHub Pages (`github.io`)
 
-You can publish the entire deterministic Web Explorer as a static GitHub Pages website with zero backend server. The browser loads `data/ethnopharma.db` (~7.8 MB raw, ~2.1 MB gzipped) directly into in-browser WebAssembly SQLite (`sql.js`), supporting all six views (including live Read-Only Database Queries) while locking the Sarvam-M Language Model switch OFF.
+You can publish the entire deterministic Web Explorer as a static GitHub Pages website with zero backend server. The browser loads `data/ethnopharma.db` (~12 MB raw, ~3 MB gzipped) directly into in-browser WebAssembly SQLite (`sql.js`), supporting all six views (including live Read-Only Database Queries) while locking the Sarvam-M Language Model switch OFF.
 
 ### Option 1: Automatic GitHub Actions Deployment (Recommended)
 1. Push this repository to GitHub (`main` branch).

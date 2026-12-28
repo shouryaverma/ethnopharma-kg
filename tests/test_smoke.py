@@ -98,6 +98,7 @@ class TestEthnoPharmaKG(unittest.TestCase):
         html = (root / "api/static/index.html").read_text(encoding="utf-8")
         self.assertIn('id="traditionPills"', html)
         self.assertIn('class="nav-list"', html)
+        self.assertNotIn("themeToggleMobile", html)
 
     def test_ayurveda_dravyaguna_dashamoola_and_shodhana(self):
         all_dg = self.store.list_ayurveda_materia_medica()
@@ -154,6 +155,24 @@ class TestEthnoPharmaKG(unittest.TestCase):
         pituri = self.store.search_remedies("Pituri")
         self.assertEqual(len(pituri), 1)
         self.assertEqual(pituri[0]["tradition"], "Australian Aboriginal Traditional Medicine")
+
+        aus_all = self.store.search_remedies("", tradition="Australian Aboriginal Traditional Medicine", limit=100)
+        self.assertGreaterEqual(len(aus_all), 40)
+        aus_names = {r["scientific_name"] for r in aus_all}
+        for sp in (
+            "Eremophila alternifolia",
+            "Pittosporum angustifolium",
+            "Pterocaulon sphacelatum",
+            "Tinospora smilacina",
+            "Alphitonia excelsa",
+            "Alstonia constricta",
+            "Duboisia myoporoides",
+            "Cycas media",
+            "Dromaius novaehollandiae",
+            "Tetragonula carbonaria",
+            "Corymbia calophylla",
+        ):
+            self.assertIn(sp, aus_names)
 
     def test_cross_tradition_inchikey_unification(self):
         shared = self.store.find_cross_tradition_compounds(primary_only=True)
