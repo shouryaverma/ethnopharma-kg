@@ -1545,6 +1545,54 @@ tr:last-child td {
   color: var(--muted);
 }
 
+.loading-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 52px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  animation: ethnoSpin 0.8s linear infinite;
+}
+
+.spinner-sm {
+  width: 22px;
+  height: 22px;
+  border-width: 2.5px;
+}
+
+.loading-title {
+  font-size: 0.96rem;
+  font-weight: 680;
+  color: var(--text);
+}
+
+.loading-sub {
+  font-size: 0.83rem;
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+@keyframes ethnoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS (ZERO HORIZONTAL SCROLL) ==================== */
 @media (max-width: 1024px) {
   .app-shell {

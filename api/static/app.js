@@ -47,13 +47,42 @@ const state = {
   progressiveRenderers: {},
 };
 
-const PAGE_CHUNK_SIZE = 24;
+const INITIAL_BATCH_SIZE = 8;
+const SCROLL_BATCH_SIZE = 12;
+const _domTemplate = document.createElement("template");
 
-function mountProgressiveList(containerId, items, renderItemHtml, emptyHtml) {
+function createCardNode(html) {
+  _domTemplate.innerHTML = html.trim();
+  return _domTemplate.content.firstElementChild;
+}
+
+function getCachedCardNode(idx, rowIdx, renderHtmlFn) {
+  let node = idx.nodeCache[rowIdx];
+  if (!node) {
+    node = createCardNode(renderHtmlFn(idx.rows[rowIdx]));
+    idx.nodeCache[rowIdx] = node;
+  }
+  return node;
+}
+
+function renderLoadingHtml(title, subtitle = "") {
+  return `
+    <div class="loading-card" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loading-title">${esc(title)}</div>
+      ${subtitle ? `<div class="loading-sub">${esc(subtitle)}</div>` : ""}
+    </div>
+  `;
+}
+
+function mountProgressiveList(containerId, items, renderItem, emptyHtml) {
   const el = document.getElementById(containerId);
   const existing = state.progressiveRenderers[containerId];
   if (existing && existing.observer) {
     existing.observer.disconnect();
+  }
+  if (existing && existing.rafId) {
+    cancelAnimationFrame(existing.rafId);
   }
   const existingBar = document.getElementById(`${containerId}-more`);
   if (existingBar) existingBar.remove();
@@ -66,20 +95,37 @@ function mountProgressiveList(containerId, items, renderItemHtml, emptyHtml) {
 
   let renderedCount = 0;
   const total = items.length;
-  el.innerHTML = "";
+  const ctrl = { observer: null, rafId: 0 };
 
   const moreBar = document.createElement("div");
   moreBar.id = `${containerId}-more`;
   moreBar.className = "load-more-bar hidden";
 
-  const appendBatch = (batchCount) => {
+  const appendBatch = (batchCount, replaceExisting = false) => {
     if (renderedCount >= total) return;
     const end = Math.min(total, renderedCount + batchCount);
-    const htmlParts = new Array(end - renderedCount);
+    const frag = document.createDocumentFragment();
+    let htmlBuffer = "";
+
     for (let i = renderedCount; i < end; i += 1) {
-      htmlParts[i - renderedCount] = renderItemHtml(items[i], i);
+      const rendered = renderItem(items[i], i);
+      if (rendered instanceof Node) {
+        frag.appendChild(rendered);
+      } else {
+        htmlBuffer += rendered;
+      }
     }
-    el.insertAdjacentHTML("beforeend", htmlParts.join(""));
+
+    if (htmlBuffer) {
+      _domTemplate.innerHTML = htmlBuffer;
+      frag.appendChild(_domTemplate.content);
+    }
+
+    if (replaceExisting) {
+      el.replaceChildren(frag);
+    } else {
+      el.appendChild(frag);
+    }
     renderedCount = end;
 
     if (renderedCount >= total) {
@@ -90,7 +136,7 @@ function mountProgressiveList(containerId, items, renderItemHtml, emptyHtml) {
       moreBar.classList.remove("hidden");
       moreBar.innerHTML = `
         <span>Showing ${renderedCount} of ${total}</span>
-        <button type="button" class="btn-ghost btn-compact" data-more-next>Load Next ${Math.min(PAGE_CHUNK_SIZE, remaining)}</button>
+        <button type="button" class="btn-ghost btn-compact" data-more-next>Load Next ${Math.min(SCROLL_BATCH_SIZE, remaining)}</button>
         <button type="button" class="btn-ghost btn-compact" data-more-all>Show All ${total}</button>
       `;
     }
@@ -98,26 +144,27 @@ function mountProgressiveList(containerId, items, renderItemHtml, emptyHtml) {
 
   moreBar.addEventListener("click", (e) => {
     if (e.target.closest("[data-more-next]")) {
-      appendBatch(PAGE_CHUNK_SIZE);
+      appendBatch(SCROLL_BATCH_SIZE, false);
     } else if (e.target.closest("[data-more-all]")) {
-      appendBatch(total - renderedCount);
+      appendBatch(total - renderedCount, false);
     }
   });
 
-  const ctrl = { observer: null };
   el.insertAdjacentElement("afterend", moreBar);
-  appendBatch(PAGE_CHUNK_SIZE);
+  appendBatch(INITIAL_BATCH_SIZE, true);
 
   if (renderedCount < total && "IntersectionObserver" in window) {
-    ctrl.observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          appendBatch(PAGE_CHUNK_SIZE);
-        }
-      },
-      { rootMargin: "480px 0px" }
-    );
-    ctrl.observer.observe(moreBar);
+    ctrl.rafId = requestAnimationFrame(() => {
+      ctrl.observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            appendBatch(SCROLL_BATCH_SIZE, false);
+          }
+        },
+        { rootMargin: "320px 0px" }
+      );
+      ctrl.observer.observe(moreBar);
+    });
   }
   state.progressiveRenderers[containerId] = ctrl;
 }
@@ -134,7 +181,7 @@ function buildRemedyVectorIndex(rows) {
   const kingdomCodes = new Uint8Array(n);
   const shodhanaFlags = new Uint8Array(n);
   const searchBlobs = new Array(n);
-  const htmlCache = new Array(n).fill(null);
+  const nodeCache = new Array(n).fill(null);
 
   for (let i = 0; i < n; i += 1) {
     const r = rows[i];
@@ -174,7 +221,7 @@ function buildRemedyVectorIndex(rows) {
       .toLowerCase();
   }
 
-  return { rows, tradMap, tradCodes, safetyCodes, kingdomCodes, shodhanaFlags, searchBlobs, htmlCache };
+  return { rows, tradMap, tradCodes, safetyCodes, kingdomCodes, shodhanaFlags, searchBlobs, nodeCache };
 }
 
 function buildAyurvedaVectorIndex(rows) {
@@ -184,7 +231,7 @@ function buildAyurvedaVectorIndex(rows) {
   const classLower = new Array(n);
   const doshaLower = new Array(n);
   const searchBlobs = new Array(n);
-  const htmlCache = new Array(n).fill(null);
+  const nodeCache = new Array(n).fill(null);
 
   for (let i = 0; i < n; i += 1) {
     const d = rows[i];
@@ -212,7 +259,7 @@ function buildAyurvedaVectorIndex(rows) {
       .toLowerCase();
   }
 
-  return { rows, viryaCodes, shodhanaFlags, classLower, doshaLower, searchBlobs, htmlCache };
+  return { rows, viryaCodes, shodhanaFlags, classLower, doshaLower, searchBlobs, nodeCache };
 }
 
 async function apiGet(path, paramsObj = null) {
@@ -608,12 +655,7 @@ async function loadRemedies() {
   mountProgressiveList(
     "remedyResults",
     matchedIndices,
-    (rowIdx) => {
-      if (idx.htmlCache[rowIdx] === null) {
-        idx.htmlCache[rowIdx] = renderRemedyCard(idx.rows[rowIdx]);
-      }
-      return idx.htmlCache[rowIdx];
-    },
+    (rowIdx) => getCachedCardNode(idx, rowIdx, renderRemedyCard),
     emptyMsg
   );
 
@@ -727,12 +769,7 @@ async function loadAyurveda() {
   mountProgressiveList(
     "ayurResults",
     matchedIndices,
-    (rowIdx) => {
-      if (idx.htmlCache[rowIdx] === null) {
-        idx.htmlCache[rowIdx] = renderAyurvedaCard(idx.rows[rowIdx]);
-      }
-      return idx.htmlCache[rowIdx];
-    },
+    (rowIdx) => getCachedCardNode(idx, rowIdx, renderAyurvedaCard),
     `<div class="empty-state">No Ayurveda Dravyaguna monographs matched your active filters.</div>`
   );
 }
@@ -1147,7 +1184,7 @@ async function openCompoundDossier(identifier, pushHistory = true) {
     state.drawerHistory.push(state.currentDrawerEntry);
   }
   state.currentDrawerEntry = { type: "compound", id: identifier };
-  renderDrawer("Compound Provenance Dossier", identifier, `<p class="muted">Loading provenance dossier...</p>`);
+  renderDrawer("Compound Provenance Dossier", identifier, renderLoadingHtml("Loading Compound Dossier", "Fetching chemical provenance, organisms, and protein targets..."));
 
   let d;
   try {
@@ -1245,7 +1282,7 @@ async function openOrganismDossier(identifier, pushHistory = true) {
     state.drawerHistory.push(state.currentDrawerEntry);
   }
   state.currentDrawerEntry = { type: "organism", id: identifier };
-  renderDrawer("Organism Monograph", identifier, `<p class="muted">Loading organism monograph...</p>`);
+  renderDrawer("Organism Monograph", identifier, renderLoadingHtml("Loading Organism Monograph", "Fetching vernacular translations, formulations, and phytochemicals..."));
 
   let d;
   try {
@@ -1355,6 +1392,14 @@ function switchTab(tabId) {
 
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
+  if (window.EthnoStaticEngine && typeof window.EthnoStaticEngine.setProgressListener === "function") {
+    window.EthnoStaticEngine.setProgressListener((msg) => {
+      const sub = document.getElementById("initialLoaderSub");
+      if (sub) sub.textContent = msg;
+      const meta = document.getElementById("remedyMeta");
+      if (meta && !state.remedyIndex) meta.textContent = msg;
+    });
+  }
   loadStats().then(() => loadLlmStatus());
   switchTab("remedies");
 
@@ -1396,7 +1441,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("#traditionPills .filter-pill").forEach((b) =>
       b.classList.toggle("active", b === btn)
     );
-    loadRemedies();
+    requestAnimationFrame(() => loadRemedies());
   });
 
   document.getElementById("kingdomPills").addEventListener("click", (e) => {
@@ -1406,7 +1451,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("#kingdomPills .seg-btn").forEach((b) =>
       b.classList.toggle("active", b === btn)
     );
-    loadRemedies();
+    requestAnimationFrame(() => loadRemedies());
   });
 
   document.getElementById("safetySelect").addEventListener("change", loadRemedies);

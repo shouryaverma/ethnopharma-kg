@@ -203,9 +203,15 @@
         </div>
 
         <div class="results-bar">
-          <div class="result-meta" id="remedyMeta">Loading formulations...</div>
+          <div class="result-meta" id="remedyMeta">Initializing Knowledge Graph...</div>
         </div>
-        <div id="remedyResults" class="card-stack"></div>
+        <div id="remedyResults" class="card-stack">
+          <div id="initialLoader" class="loading-card" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="loading-title" id="initialLoaderTitle">Loading EthnoPharma Knowledge Graph</div>
+            <div class="loading-sub" id="initialLoaderSub">Preparing classical formulations, vernacular translations, and canonical molecules...</div>
+          </div>
+        </div>
       </section>
 
       <!-- PANEL 2: AYURVEDA DRAVYAGUNA -->
@@ -274,7 +280,9 @@
         <div class="results-bar">
           <div class="result-meta" id="ayurMeta">Loading Ayurveda monographs...</div>
         </div>
-        <div id="ayurResults" class="card-grid-two"></div>
+        <div id="ayurResults" class="card-grid-two">
+          <div class="loading-card" role="status"><div class="spinner" aria-hidden="true"></div><div class="loading-title">Loading Ayurveda Dravyaguna</div></div>
+        </div>
       </section>
 
       <!-- PANEL 3: CROSS-CULTURAL CONCORDANCE -->
@@ -316,7 +324,9 @@
         <div class="results-bar">
           <div class="result-meta" id="ccMeta">Loading cross-cultural species...</div>
         </div>
-        <div id="ccResults" class="card-stack"></div>
+        <div id="ccResults" class="card-stack">
+          <div class="loading-card" role="status"><div class="spinner" aria-hidden="true"></div><div class="loading-title">Loading Cross-Cultural Concordance</div></div>
+        </div>
       </section>
 
       <!-- PANEL 4: CROSS-TRADITION MOLECULES -->
@@ -358,7 +368,9 @@
         <div class="results-bar">
           <div class="result-meta" id="crossMeta">Loading cross-tradition molecules...</div>
         </div>
-        <div id="crossResults" class="card-grid-two"></div>
+        <div id="crossResults" class="card-grid-two">
+          <div class="loading-card" role="status"><div class="spinner" aria-hidden="true"></div><div class="loading-title">Loading Cross-Tradition Molecules</div></div>
+        </div>
       </section>
 
       <!-- PANEL 5: TARGET REPURPOSING -->
@@ -399,7 +411,9 @@
         <div class="results-bar">
           <div class="result-meta" id="repMeta">Loading repurposing pathways...</div>
         </div>
-        <div id="repResults" class="card-stack"></div>
+        <div id="repResults" class="card-stack">
+          <div class="loading-card" role="status"><div class="spinner" aria-hidden="true"></div><div class="loading-title">Loading Target Repurposing Pathways</div></div>
+        </div>
       </section>
 
       <!-- PANEL 6: GROUNDED QUERY AND DATABASE SANDBOX -->

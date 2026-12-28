@@ -2,7 +2,24 @@
 
 (function () {
   const SQL_JS_CDN = "https://cdn.jsdelivr.net/npm/sql.js@1.11.0/dist/";
-  const DB_RELATIVE_PATH = "./data/ethnopharma.db";
+  const DB_RELATIVE_PATH =
+    document.querySelector('meta[name="ethnopharma-db-url"]')?.content || "./data/ethnopharma.db";
+
+  let progressListener = null;
+
+  function emitProgress(msg) {
+    if (typeof progressListener === "function") {
+      try {
+        progressListener(msg);
+      } catch (_) {
+        // Ignore progress callback error
+      }
+    }
+  }
+
+  function setProgressListener(fn) {
+    progressListener = fn;
+  }
 
   const FORBIDDEN_SQL = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX|EXEC|EXECUTE|LOAD_EXTENSION)\b|\bREPLACE\s+INTO\b/i;
 
@@ -33,19 +50,52 @@
     });
   }
 
+  async function fetchDatabaseBytes(url) {
+    emitProgress("Downloading Knowledge Graph database...");
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      throw new Error(`Unable to fetch static Knowledge Graph database (${resp.status}).`);
+    }
+    const contentLength = Number(resp.headers.get("content-length") || 0);
+    if (!resp.body || !contentLength) {
+      const buf = await resp.arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    const reader = resp.body.getReader();
+    const chunks = [];
+    let received = 0;
+    let lastPct = -1;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+      const pct = Math.min(100, Math.round((received / contentLength) * 100));
+      if (pct !== lastPct && (pct === 100 || pct - lastPct >= 5)) {
+        lastPct = pct;
+        emitProgress(`Downloading Knowledge Graph database (${pct}%)...`);
+      }
+    }
+    const merged = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return merged;
+  }
+
   async function getDb() {
     if (!dbPromise) {
       dbPromise = (async () => {
+        emitProgress("Loading browser SQLite WebAssembly runtime...");
         await loadScript(`${SQL_JS_CDN}sql-wasm.js`);
         const SQL = await window.initSqlJs({
           locateFile: (file) => `${SQL_JS_CDN}${file}`,
         });
-        const resp = await fetch(DB_RELATIVE_PATH);
-        if (!resp.ok) {
-          throw new Error(`Unable to fetch static Knowledge Graph database (${resp.status}).`);
-        }
-        const buf = await resp.arrayBuffer();
-        return new SQL.Database(new Uint8Array(buf));
+        const bytes = await fetchDatabaseBytes(DB_RELATIVE_PATH);
+        emitProgress("Opening in-browser Knowledge Graph and building search index...");
+        return new SQL.Database(bytes);
       })();
     }
     return dbPromise;
@@ -869,6 +919,7 @@
   }
 
   window.EthnoStaticEngine = {
+    setProgressListener,
     getStats,
     getRemedies,
     getAyurveda,
