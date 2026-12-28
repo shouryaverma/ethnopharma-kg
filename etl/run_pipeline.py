@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 
 from db.init_db import init_database
+from etl.deduplicate import deduplicate_database
 from etl.export_graph import export_neo4j_cypher, export_postgres_sql
 from etl.ingest_chembl import enrich_from_chembl
 from etl.ingest_coconut import enrich_from_coconut_tsv
@@ -30,6 +31,7 @@ def main():
     parser.add_argument("--enrich-opentargets-drugs", action="store_true", help="Fetch drug mechanisms, targets and clinical phases from Open Targets.")
     parser.add_argument("--enrich-opentargets", action="store_true", help="Fetch live target-disease links from Open Targets.")
     parser.add_argument("--enrich-all", action="store_true", help="Run Wikidata ChEMBL resolution + Open Targets (drugs + target-disease).")
+    parser.add_argument("--deduplicate", action="store_true", help="Run smart same-culture deduplication and merge pass.")
     parser.add_argument("--export-postgres", default="", help="Optional output path for PostgreSQL seed SQL dump.")
     parser.add_argument("--export-neo4j", default="", help="Optional output path for Neo4j Cypher dump.")
     args = parser.parse_args()
@@ -70,6 +72,10 @@ def main():
     if args.enrich_opentargets or args.enrich_all:
         print("[INFO] Running Open Targets target-disease repurposing enrichment...")
         print(enrich_from_opentargets(db_path))
+
+    if args.deduplicate or args.seed or args.reset or args.lotus_file or args.enrich_all:
+        print("[INFO] Running smart same-culture deduplication and merge...")
+        print(deduplicate_database(db_path))
 
     if args.export_postgres:
         n = export_postgres_sql(db_path, Path(args.export_postgres))

@@ -8,7 +8,7 @@ Instead of asking language model weights to memorize herbs, dosages, and active 
 2. **Cross-Cultural Translation and Function Concordance:** Search any organism by its name in Sanskrit, Hindi, Mandarin, Pinyin, Zulu, Yoruba, Māori, Hawaiian, Quechua, Urdu, Tibetan, Japanese, or English to view every culture's translated names, preparation methods, and converging or diverging therapeutic indications for the exact same species.
 3. **Modern Local Web Explorer:** Responsive sidebar interface with zero horizontal scrolling, light mode and neutral-gray dark mode with subtle green accents, one-click medical tradition filtering, interactive slide-over Compound and Organism Dossiers, a read-only database query sandbox, and live autoregressive token streaming for natural-language queries.
 4. **Grounded Language Model Bridge with Optional Toggle and Autoregressive Streaming:** Runs instant deterministic database retrieval by default (**Sarvam-M Language Model toggle is OFF by default** and stays locked unless your local Sarvam-M GPU server is running on port `8001`). When enabled locally, translates natural language into read-only SQLite `SELECT` queries (enforced by operating-system read-only mode, a mutating-keyword blocklist, and a three-second timeout), displays verified rows immediately, and streams grounded citations live token by token.
-5. **Static GitHub Pages (`github.io`) Hosting:** Includes a client-side WebAssembly SQLite (`sql.js`) engine ([api/static/static_engine.js](api/static/static_engine.js)), static site builder ([scripts/build_static_site.py](scripts/build_static_site.py)), and GitHub Actions workflow ([.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)) so the full deterministic Web Explorer (all 7,487 molecules, 200 formulations, Cross-Cultural Concordance, Target Repurposing, and Read-Only Database Query Sandbox) runs directly in any browser on GitHub Pages with zero backend server.
+5. **Static GitHub Pages (`github.io`) Hosting:** Includes a client-side WebAssembly SQLite (`sql.js`) engine ([api/static/static_engine.js](api/static/static_engine.js)), static site builder ([scripts/build_static_site.py](scripts/build_static_site.py)), and GitHub Actions workflow ([.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)) so the full deterministic Web Explorer (all 13,597 molecules, 318 formulations, Cross-Cultural Concordance, Target Repurposing, and Read-Only Database Query Sandbox) runs directly in any browser on GitHub Pages with zero backend server.
 
 ---
 
@@ -18,16 +18,16 @@ The repository ships with a verified, pre-enriched SQLite database ([data/ethnop
 
 | Entity | Count | Notes |
 | --- | ---: | --- |
-| Organisms | 184 | All 4 kingdoms (`plant`, `fungus`, `animal`, `mineral`) |
-| Classical Formulations | 233 | 12 full-name medical traditions (104 Ayurveda, 43 Australian Aboriginal, 33 Traditional Chinese Medicine, and more) |
+| Organisms | 245 | All 4 kingdoms (237 plants, 4 animals, 3 fungi, 1 mineral) |
+| Classical Formulations | 318 | 12 full-name medical traditions (13 to 104 entries per culture) |
 | Ayurveda Dravyaguna Monographs | 101 | Includes complete Dashamoola and Visha / Upavisha Shodhana protocols |
-| Vernacular Translations | 323 | Multilingual names linked to species and tradition |
-| Cross-Cultural Concordance Species | 37 | Organisms documented across 2 to 4 medical traditions |
-| Canonical Molecules | 11,233 | Unified by 27-character Standard International Chemical Identifier Key |
-| Cross-Tradition Unified Molecules | 4,616 | Exact molecules independently shared across multiple traditions |
-| Protein Targets | 142 | Mapped to gene symbols and mechanisms of action |
-| Modern Diseases | 821 | Mapped to Experimental Factor Ontology / Mondo identifiers |
-| Target-Disease Repurposing Links | 1,346 | Scored associations from Open Targets and curated pharmacology |
+| Vernacular Translations | 408 | Multilingual names linked to species and tradition |
+| Cross-Cultural Concordance Species | 52 | Organisms documented across 2 to 5 medical traditions |
+| Canonical Molecules | 13,597 | Unified by 27-character Standard International Chemical Identifier Key |
+| Cross-Tradition Unified Molecules | 6,179 | Exact molecules independently shared across multiple traditions |
+| Protein Targets | 146 | Mapped to gene symbols and mechanisms of action |
+| Modern Diseases | 855 | Mapped to Experimental Factor Ontology / Mondo identifiers |
+| Target-Disease Repurposing Links | 1,408 | Scored associations from Open Targets and curated pharmacology |
 
 **Twelve Medical Traditions Included:**
 Ayurveda, Traditional Chinese Medicine, African Traditional Medicine, South American Traditional Medicine, Australian Aboriginal Traditional Medicine, Māori Traditional Medicine (Rongoā Māori), Oceania and Pacific Island Traditional Medicine, Unani Medicine, Siddha Medicine, Tibetan Medicine, Japanese Kampo Medicine, and European Herbal Medicine.
@@ -42,15 +42,15 @@ ethnopharma-kg/
 │   ├── main.py                      # FastAPI REST endpoints and Server-Sent Events streaming (/api/ask/stream)
 │   └── static/                      # Modern Web Explorer (index.html, styles.css, app.js)
 ├── data/
-│   ├── ethnopharma.db               # Pre-enriched SQLite Knowledge Graph (12 MB)
+│   ├── ethnopharma.db               # Pre-enriched SQLite Knowledge Graph (16 MB)
 │   ├── seed_ethnopharma.json        # Verified curated seed records across 12 traditions
-│   └── train_qlora_sample.jsonl     # 1,142 deterministic fine-tuning examples (English and Hindi)
+│   └── train_qlora_sample.jsonl     # 1,431 deterministic fine-tuning examples (English and Hindi)
 ├── db/
 │   ├── init_db.py                   # Idempotent SQLite schema initializer and seed loader
 │   ├── schema.sql                   # SQLite relational schema and concordance views
 │   ├── schema_postgres.sql          # PostgreSQL 16 schema
 │   └── schema_neo4j.cypher          # Neo4j 5 constraints and graph schema
-├── etl/                             # Bulk and live open-science ingestors (LOTUS, COCONUT, Wikidata, PubChem, ChEMBL, Open Targets, CSV)
+├── etl/                             # Open-science ingestors (LOTUS, COCONUT, Wikidata, PubChem, ChEMBL, Open Targets, CSV) and smart same-culture deduplication (deduplicate.py)
 ├── query_engine/
 │   ├── deterministic_queries.py     # Parameterized read-only SQLite query store
 │   ├── sql_guard.py                 # Operating-system read-only connection, blocklist, and 3-second timeout guard
@@ -61,7 +61,7 @@ ethnopharma-kg/
 │   ├── serve_local_4090.py          # OpenAI-compatible 4-bit LoRA streaming server (port 8001)
 │   └── serve_vllm_4090.sh           # Launcher script (vLLM or serve_local_4090.py)
 ├── tests/
-│   └── test_smoke.py                # 15 end-to-end verification tests
+│   └── test_smoke.py                # 16 end-to-end verification tests
 ├── docker-compose.yml               # Optional PostgreSQL 16 and Neo4j 5 stack
 ├── requirements.txt                 # Core web explorer and query engine dependencies
 ├── requirements-train-4090.txt      # GPU fine-tuning and local serving dependencies
@@ -86,7 +86,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 # 3. Install core dependencies
 pip install -r requirements.txt
 
-# 4. Run the verification test suite (15 tests)
+# 4. Run the verification test suite (16 tests)
 python -m unittest discover -s tests -v
 
 # 5. Launch the Web Explorer
@@ -142,7 +142,7 @@ print('Downloaded sarvamai/sarvam-m to:', path)
 
 ### Step 3: Build (or Refresh) the Deterministic Fine-Tuning Dataset
 
-[data/train_qlora_sample.jsonl](data/train_qlora_sample.jsonl) already contains **1,142** verified training conversations. Whenever you add new herbs, formulations, or open datasets to SQLite, regenerate it with:
+[data/train_qlora_sample.jsonl](data/train_qlora_sample.jsonl) already contains **1,431** verified training conversations. Whenever you add new herbs, formulations, or open datasets to SQLite, regenerate it with:
 
 ```bash
 python training/build_training_dataset.py \
@@ -216,7 +216,7 @@ Open **http://127.0.0.1:8000**, click **Query and Database Sandbox**, flip **Use
 
 ## Host the Deterministic Web Explorer on GitHub Pages (`github.io`)
 
-You can publish the entire deterministic Web Explorer as a static GitHub Pages website with zero backend server. The browser loads `data/ethnopharma.db` (~12 MB raw, ~3 MB gzipped) directly into in-browser WebAssembly SQLite (`sql.js`), supporting all six views (including live Read-Only Database Queries) while locking the Sarvam-M Language Model switch OFF.
+You can publish the entire deterministic Web Explorer as a static GitHub Pages website with zero backend server. The browser loads `data/ethnopharma.db` (~16 MB raw, ~4 MB gzipped) directly into in-browser WebAssembly SQLite (`sql.js`), supporting all six views (including live Read-Only Database Queries) while locking the Sarvam-M Language Model switch OFF.
 
 ### Option 1: Automatic GitHub Actions Deployment (Recommended)
 1. Push this repository to GitHub (`main` branch).
@@ -255,6 +255,9 @@ python -m etl.run_pipeline --enrich-chembl
 
 # 4. Ingest regional tabular exports (IMPPAT, Traditional Chinese Medicine, African, South American)
 python -m etl.ingest_imppat_csv --file path/to/export.csv --tradition Ayurveda
+
+# 5. Smart same-culture deduplication and merge (automatically invoked by etl.run_pipeline; preserves separate cultures!)
+python -m etl.deduplicate --db data/ethnopharma.db --seed data/seed_ethnopharma.json
 ```
 
 ---

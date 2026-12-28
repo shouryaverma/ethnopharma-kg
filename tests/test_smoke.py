@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from api.main import app
 from db.init_db import init_database
 from etl.common import get_conn, is_valid_inchikey, normalize_formula, normalize_kingdom, resolve_or_create_organism
+from etl.deduplicate import deduplicate_database, deduplicate_seed
 from etl.export_graph import export_neo4j_cypher, export_postgres_sql
 from query_engine.deterministic_queries import EthnoPharmaStore
 from query_engine.llm_bridge import GroundedEthnoAssistant
@@ -32,13 +33,13 @@ class TestEthnoPharmaKG(unittest.TestCase):
 
     def test_seed_counts_full_tradition_names_and_all_four_kingdoms(self):
         stats = self.store.get_summary_stats()
-        self.assertGreaterEqual(stats["organisms"], 150)
+        self.assertGreaterEqual(stats["organisms"], 240)
         self.assertGreaterEqual(stats["ayurveda_dravyaguna"], 100)
-        self.assertGreaterEqual(stats["compounds"], 180)
-        self.assertGreaterEqual(stats["formulations"], 195)
+        self.assertGreaterEqual(stats["compounds"], 285)
+        self.assertGreaterEqual(stats["formulations"], 315)
         self.assertGreaterEqual(stats["protein_targets"], 60)
         self.assertGreaterEqual(stats["diseases"], 25)
-        self.assertGreaterEqual(stats["cross_cultural_organisms"], 25)
+        self.assertGreaterEqual(stats["cross_cultural_organisms"], 50)
 
         expected_traditions = (
             "Ayurveda",
@@ -56,11 +57,15 @@ class TestEthnoPharmaKG(unittest.TestCase):
         )
         for trad in expected_traditions:
             self.assertIn(trad, stats["traditions"])
+            rows = self.store.search_remedies("", tradition=trad, limit=200)
+            self.assertGreaterEqual(len(rows), 13, f"Expected at least 13 formulations in {trad}, found {len(rows)}")
         self.assertNotIn("TCM", stats["traditions"])
 
         for kingdom in ("plant", "animal", "fungus", "mineral"):
             rows = execute_sandboxed_sql(self.db_path, f"SELECT scientific_name FROM organisms WHERE kingdom = '{kingdom}'")
             self.assertGreaterEqual(len(rows), 1, f"Expected at least 1 organism in kingdom '{kingdom}'")
+        fungi = execute_sandboxed_sql(self.db_path, "SELECT scientific_name FROM organisms WHERE kingdom = 'fungus'")
+        self.assertGreaterEqual(len(fungi), 3)
 
     def test_no_tcm_short_form_in_database_or_ui(self):
         tcm_rows = execute_sandboxed_sql(
@@ -83,6 +88,7 @@ class TestEthnoPharmaKG(unittest.TestCase):
             "api/static/app.js",
             "api/static/static_engine.js",
             "api/main.py",
+            "etl/deduplicate.py",
             "scripts/build_static_site.py",
             "data/seed_ethnopharma.json",
             "training/build_training_dataset.py",
@@ -122,21 +128,22 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertGreaterEqual(len(shodhana_forms), 12)
 
     def test_cross_cultural_translation_concordance_and_oceania(self):
-        # Searching Ashwagandha OR its Chinese name OR Zulu name returns ALL 4 traditions for Withania somnifera!
-        for alias in ("Ashwagandha", "Nan Fei Zui Jia", "Ubuvimbha", "Asgandh"):
+        # Searching Ashwagandha OR its Chinese, Zulu, Unani, or Tamil Siddha name returns ALL 5 traditions for Withania somnifera!
+        for alias in ("Ashwagandha", "Nan Fei Zui Jia", "Ubuvimbha", "Asgandh", "Amukkara"):
             rems = self.store.search_remedies(alias)
             trads = {r["tradition"] for r in rems}
             self.assertIn("Ayurveda", trads, f"Missing Ayurveda when searching {alias}")
             self.assertIn("Traditional Chinese Medicine", trads, f"Missing Traditional Chinese Medicine when searching {alias}")
             self.assertIn("Unani Medicine", trads, f"Missing Unani Medicine when searching {alias}")
             self.assertIn("African Traditional Medicine", trads, f"Missing African Traditional Medicine when searching {alias}")
+            self.assertIn("Siddha Medicine", trads, f"Missing Siddha Medicine when searching {alias}")
 
         cc = self.store.find_cross_cultural_organisms("Ashwagandha")
         self.assertEqual(len(cc), 1)
         self.assertEqual(cc[0]["scientific_name"], "Withania somnifera")
-        self.assertEqual(cc[0]["tradition_count"], 4)
-        self.assertGreaterEqual(len(cc[0]["vernacular_translations"]), 5)
-        self.assertEqual(len(cc[0]["tradition_uses"]), 4)
+        self.assertEqual(cc[0]["tradition_count"], 5)
+        self.assertGreaterEqual(len(cc[0]["vernacular_translations"]), 6)
+        self.assertEqual(len(cc[0]["tradition_uses"]), 5)
 
         # Verify Oceania / Hawaiian / Maori / Australian Aboriginal records
         olena = self.store.find_cross_cultural_organisms("Olena")
@@ -178,7 +185,7 @@ class TestEthnoPharmaKG(unittest.TestCase):
         shared = self.store.find_cross_tradition_compounds(primary_only=True)
         names = {r["compound_name"]: r for r in shared}
         self.assertIn("Berberine", names)
-        self.assertEqual(names["Berberine"]["tradition_count"], 3)
+        self.assertGreaterEqual(names["Berberine"]["tradition_count"], 4)
         self.assertEqual(names["Berberine"]["inchikey"], "YBHILYKTIRIUTE-UHFFFAOYSA-N")
         self.assertIn("Reserpine", names)
         self.assertIn("Glycyrrhizin", names)
@@ -410,6 +417,137 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertNotIn("/static/", built_html)
         self.assertNotIn('href="/docs"', built_html)
         self.assertNotIn("\u2014", built_html)
+
+    def test_smart_same_culture_deduplication_and_cross_culture_preservation(self):
+        # 1. In-memory seed deduplication: same-culture duplicates merge; different cultures stay separate; synonyms collapse
+        sample_seed = {
+            "sources": [{"source_id": "SRC_1", "title": "Test Source", "source_type": "pharmacopoeia"}],
+            "organisms": [
+                {"organism_id": "ORG_VERONICA", "scientific_name": "Veronica stricta", "kingdom": "plant", "native_regions": ["New Zealand"], "description": "Koromiko"},
+                {"organism_id": "ORG_HEBE_DUP", "scientific_name": "Hebe stricta", "kingdom": "plant", "native_regions": ["Aotearoa"], "description": "Synonym entry"},
+            ],
+            "compounds": [
+                {"inchikey": "YBHILYKTIRIUTE-UHFFFAOYSA-N", "preferred_name": "Berberine", "canonical_smiles": "COc1ccc2cc3[n+]4ccc5cc6OCOc6cc5c4cc3c2c1OC", "max_clinical_phase": 1},
+                {"inchikey": "YBHILYKTIRIUTE-UHFFFAOYSA-N", "preferred_name": "Berberine", "canonical_smiles": "COc1ccc2cc3[n+]4ccc5cc6OCOc6cc5c4cc3c2c1OC", "chembl_id": "CHEMBL1201187", "max_clinical_phase": 3},
+            ],
+            "vernacular_names": [
+                {"organism_id": "ORG_VERONICA", "tradition": "Māori Traditional Medicine (Rongoā Māori)", "language": "Te Reo Maori", "vernacular_name": "Koromiko"},
+                {"organism_id": "ORG_HEBE_DUP", "tradition": "Māori Traditional Medicine (Rongoā Māori)", "language": "Maori", "vernacular_name": "koromiko"},
+            ],
+            "organism_compounds": [
+                {"organism_id": "ORG_VERONICA", "inchikey": "YBHILYKTIRIUTE-UHFFFAOYSA-N", "part_used": "Leaf", "is_primary_active": 0, "evidence_tier": "in_vitro", "source_id": "SRC_1"},
+                {"organism_id": "ORG_HEBE_DUP", "inchikey": "YBHILYKTIRIUTE-UHFFFAOYSA-N", "part_used": "leaf", "is_primary_active": 1, "evidence_tier": "human_clinical", "source_id": "SRC_1"},
+            ],
+            "formulations": [
+                {
+                    "formulation_id": "F1",
+                    "name": "Koromiko Leaf Decoction",
+                    "tradition": "Māori Traditional Medicine (Rongoā Māori)",
+                    "organism_id": "ORG_VERONICA",
+                    "part_used": "Young leaf shoots",
+                    "preparation_method": "Boiled in water",
+                    "route": "Oral",
+                    "traditional_indication": "Acute diarrhea and dysentery",
+                    "modern_symptom_mapping": "Antidiarrheal astringency",
+                    "safety_severity": "low",
+                    "toxicity_and_contraindications": "Maintain hydration",
+                    "evidence_tier": "classical_text",
+                    "source_id": "SRC_1",
+                },
+                {
+                    "formulation_id": "F2",
+                    "name": "Hebe Stricta Shoot Tea",
+                    "tradition": "Māori Traditional Medicine (Rongoā Māori)",
+                    "organism_id": "ORG_HEBE_DUP",
+                    "part_used": "Tender leaf tips",
+                    "preparation_method": "Hot water steep for stomach upset",
+                    "route": "Oral",
+                    "traditional_indication": "Dysentery and stomach cramping",
+                    "modern_symptom_mapping": "Antispasmodic relief",
+                    "safety_severity": "moderate",
+                    "toxicity_and_contraindications": "Avoid excessive chronic tannin intake",
+                    "evidence_tier": "human_clinical",
+                    "source_id": "SRC_1",
+                },
+                {
+                    "formulation_id": "F3_OTHER_CULTURE",
+                    "name": "European Koromiko Tincture",
+                    "tradition": "European Herbal Medicine",
+                    "organism_id": "ORG_VERONICA",
+                    "part_used": "Young leaf shoots",
+                    "preparation_method": "Hydroethanolic tincture",
+                    "route": "Oral",
+                    "traditional_indication": "Acute diarrhea and dysentery",
+                    "modern_symptom_mapping": "Antidiarrheal astringency",
+                    "safety_severity": "low",
+                    "toxicity_and_contraindications": "Standard caution",
+                    "evidence_tier": "ethnobotanical_survey",
+                    "source_id": "SRC_1",
+                },
+            ],
+        }
+        deduped, s_stats = deduplicate_seed(sample_seed)
+        self.assertEqual(s_stats["organisms_merged"], 1)
+        self.assertEqual(s_stats["compounds_deduped"], 1)
+        self.assertEqual(s_stats["vernaculars_deduped"], 1)
+        self.assertEqual(s_stats["organism_compounds_deduped"], 1)
+        self.assertEqual(s_stats["formulations_merged"], 1)
+        self.assertEqual(len(deduped["organisms"]), 1)
+        self.assertEqual(len(deduped["formulations"]), 2)
+        maori_form = next(f for f in deduped["formulations"] if "Māori" in f["tradition"])
+        self.assertEqual(maori_form["safety_severity"], "moderate")
+        self.assertEqual(maori_form["evidence_tier"], "human_clinical")
+        self.assertIn("stomach cramping", maori_form["traditional_indication"].lower())
+        self.assertIn("excessive chronic tannin", maori_form["toxicity_and_contraindications"].lower())
+
+        # 2. Live SQLite database deduplication: same-culture duplicate merges, cross-culture preserved
+        dup_db = Path(self.tmpdir.name) / "dedup_test.db"
+        init_database(dup_db, reset=True)
+        conn = get_conn(dup_db)
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO formulations (
+                    formulation_id, name, tradition, organism_id, part_used, preparation_method,
+                    processing_required, vehicle_anupana, route, administration_timing,
+                    traditional_dosage_reference, traditional_indication, modern_symptom_mapping,
+                    safety_severity, toxicity_and_contraindications, evidence_tier, source_id
+                ) VALUES (
+                    'FORM_DUP_ASHWA_AYU', 'Ashwagandha Root Milk Decoction Duplicate', 'Ayurveda',
+                    'ORG_WITHANIA_SOMNIFERA', 'Dried root', 'Simmered in warm milk',
+                    'Standard drying', 'Warm cow milk', 'Oral', 'Bedtime',
+                    '3 grams root powder', 'Stress fatigue and restless sleep', 'Insomnia and cortisol support',
+                    'high', 'Extra pharmacovigilance hepatic monitoring note', 'human_clinical', 'SRC_API_AYURVEDA'
+                )
+                """
+            )
+        before_ayu = conn.execute(
+            "SELECT COUNT(*) FROM formulations WHERE organism_id = 'ORG_WITHANIA_SOMNIFERA' AND tradition = 'Ayurveda'"
+        ).fetchone()[0]
+        before_total_ashwa = conn.execute(
+            "SELECT COUNT(*) FROM formulations WHERE organism_id = 'ORG_WITHANIA_SOMNIFERA'"
+        ).fetchone()[0]
+        conn.close()
+        self.assertEqual(before_ayu, 2)
+
+        db_stats = deduplicate_database(dup_db)
+        self.assertGreaterEqual(db_stats["formulations_merged"], 1)
+
+        conn = get_conn(dup_db)
+        after_ayu = conn.execute(
+            "SELECT safety_severity, toxicity_and_contraindications FROM formulations WHERE organism_id = 'ORG_WITHANIA_SOMNIFERA' AND tradition = 'Ayurveda'"
+        ).fetchall()
+        after_total_ashwa = conn.execute(
+            "SELECT COUNT(DISTINCT tradition) FROM formulations WHERE organism_id = 'ORG_WITHANIA_SOMNIFERA'"
+        ).fetchone()[0]
+        conn.close()
+
+        self.assertEqual(len(after_ayu), 1)
+        self.assertEqual(after_ayu[0]["safety_severity"], "high")
+        self.assertIn("Extra pharmacovigilance hepatic monitoring note", after_ayu[0]["toxicity_and_contraindications"])
+        # All 5 distinct cultures for Withania somnifera remain completely separate!
+        self.assertEqual(after_total_ashwa, 5)
+        self.assertEqual(before_total_ashwa - 1, 5)
 
     def test_fastapi_endpoints_and_ui(self):
         client = TestClient(app)
