@@ -406,6 +406,7 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertIn('src="./app.js?v=', built_html)
         self.assertIn('name="ethnopharma-db-url"', built_html)
         self.assertIn('id="initialLoader"', built_html)
+        self.assertIn('id="scrollTopBtn"', built_html)
         self.assertNotIn("/static/", built_html)
         self.assertNotIn('href="/docs"', built_html)
         self.assertNotIn("\u2014", built_html)

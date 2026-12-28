@@ -1380,6 +1380,10 @@ function switchTab(tabId) {
     p.classList.toggle("active", p.id === `panel-${tabId}`);
   });
 
+  if (window.scrollY > 240) {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   if (!state.loadedTabs.has(tabId)) {
     state.loadedTabs.add(tabId);
     if (tabId === "remedies") loadRemedies();
@@ -1576,6 +1580,21 @@ document.addEventListener("DOMContentLoaded", () => {
         target.focus();
       }
     }
+  });
+
+  // Floating Back-to-Top button across all tabs
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
+  let scrollBtnShown = false;
+  const updateScrollTopBtn = () => {
+    const shouldShow = window.scrollY > 320;
+    if (shouldShow !== scrollBtnShown) {
+      scrollBtnShown = shouldShow;
+      scrollTopBtn.classList.toggle("visible", shouldShow);
+    }
+  };
+  window.addEventListener("scroll", updateScrollTopBtn, { passive: true });
+  scrollTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   // Delegated clicks for dossier jumps, concordance jumps, and copy buttons
