@@ -630,17 +630,39 @@ class EthnoPharmaStore:
             }
 
     def get_organism_dossier(self, organism_id_or_name: str) -> dict[str, Any] | None:
-        """Full dossier for a single organism including Dravyaguna, vernacular names, formulations, and all phytochemicals."""
+        """Full dossier for a single organism by organism_id, scientific name (exact or prefix), or vernacular name."""
         key = organism_id_or_name.strip()
+        if not key:
+            return None
         with self._connect() as conn:
             org = conn.execute(
                 """
                 SELECT * FROM organisms
-                WHERE UPPER(organism_id) = UPPER(?) OR LOWER(scientific_name) = LOWER(?)
+                WHERE UPPER(organism_id) = UPPER(?)
+                   OR LOWER(scientific_name) = LOWER(?)
+                   OR LOWER(scientific_name) LIKE LOWER(?)
+                ORDER BY
+                    CASE
+                        WHEN UPPER(organism_id) = UPPER(?) THEN 0
+                        WHEN LOWER(scientific_name) = LOWER(?) THEN 1
+                        ELSE 2
+                    END,
+                    LENGTH(scientific_name)
                 LIMIT 1
                 """,
-                (key, key),
+                (key, key, f"{key} (%", key, key),
             ).fetchone()
+            if not org:
+                org = conn.execute(
+                    """
+                    SELECT o.* FROM organisms o
+                    JOIN vernacular_names vn ON vn.organism_id = o.organism_id
+                    WHERE LOWER(vn.vernacular_name) = LOWER(?)
+                       OR LOWER(COALESCE(vn.transliteration, '')) = LOWER(?)
+                    LIMIT 1
+                    """,
+                    (key, key),
+                ).fetchone()
             if not org:
                 return None
             oid = org["organism_id"]

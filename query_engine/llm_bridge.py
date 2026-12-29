@@ -74,17 +74,191 @@ def _extract_sql_block(text: str) -> str:
     return text.strip()
 
 
-def _rank_rows_by_tokens(rows: list[dict], tokens: list[str], limit: int = 30) -> list[dict]:
+def _levenshtein(a: str, b: str, max_dist: int = 2) -> int:
+    """Fast bounded Levenshtein distance for typo-tolerant search (e.g., 'diabeter' -> 'diabetes')."""
+    if abs(len(a) - len(b)) > max_dist:
+        return max_dist + 1
+    if a == b:
+        return 0
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        curr = [i] + [0] * len(b)
+        row_min = i
+        for j, cb in enumerate(b, 1):
+            cost = 0 if ca == cb else 1
+            val = min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
+            curr[j] = val
+            if val < row_min:
+                row_min = val
+        if row_min > max_dist:
+            return max_dist + 1
+        prev = curr
+    return prev[-1]
+
+
+PRIMARY_MATCH_FIELDS = {
+    "formulation_name", "name", "scientific_name", "organism", "sanskrit_name",
+    "vernacular_names", "translations", "disease_name", "modern_symptom_mapping",
+    "traditional_indication", "diseases_and_indications", "functions_by_tradition",
+    "active_compounds", "active_compound", "compound_name", "preferred_name",
+    "gene_symbol", "target_name", "tradition", "traditions", "therapeutic_class",
+}
+WARNING_ONLY_FIELDS = {"toxicity_and_contraindications", "cyp_interactions", "bioavailability_notes"}
+
+
+def _rank_rows_by_tokens_with_matches(
+    rows: list[dict],
+    tokens: list[str],
+    limit: int = 30,
+    allow_fuzzy: bool = True,
+) -> tuple[list[dict], dict[str, str]]:
+    """Rank rows by field-weighted exact and typo-tolerant hits; returns (rows, {typo: matched_word})."""
     if not tokens:
-        return rows[:limit]
-    scored: list[tuple[int, dict]] = []
+        return rows[:limit], {}
+    scored: list[tuple[int, int, dict]] = []
+    fuzzy_corrections: dict[str, str] = {}
+
+    def _match_in_blob(token: str, blob: str, words_cache: list) -> tuple[int, str | None]:
+        if not blob:
+            return 0, None
+        if token in blob:
+            return 2, None
+        if allow_fuzzy and len(token) >= 5 and token.isascii():
+            if words_cache[0] is None:
+                words_cache[0] = set(re.findall(r"[a-z]{4,}", blob))
+            max_d = 2 if len(token) >= 8 else 1
+            prefix_len = 3 if len(token) >= 7 else 2
+            best_w = None
+            best_d = max_d + 1
+            for w in words_cache[0]:
+                if w[:prefix_len] != token[:prefix_len]:
+                    continue
+                d = _levenshtein(token, w, max_dist=max_d)
+                if d < best_d:
+                    best_d = d
+                    best_w = w
+                    if d == 1:
+                        break
+            if best_w is not None:
+                return 1, best_w
+        return 0, None
+
     for r in rows:
-        blob = " ".join(str(v) for v in r.values() if v is not None).lower()
-        hits = sum(1 for t in tokens if t in blob)
-        if hits > 0:
-            scored.append((hits, r))
-    scored.sort(key=lambda pair: pair[0], reverse=True)
-    return [r for _, r in scored[:limit]]
+        primary_blob = " ".join(
+            str(v) for k, v in r.items() if v is not None and k in PRIMARY_MATCH_FIELDS
+        ).lower()
+        secondary_blob = " ".join(
+            str(v) for k, v in r.items() if v is not None and k not in PRIMARY_MATCH_FIELDS and k not in WARNING_ONLY_FIELDS
+        ).lower()
+        warning_blob = " ".join(
+            str(v) for k, v in r.items() if v is not None and k in WARNING_ONLY_FIELDS
+        ).lower()
+
+        p_words = [None]
+        s_words = [None]
+        w_words = [None]
+        score = 0
+        matched_tokens = 0
+        primary_hits = 0
+
+        for t in tokens:
+            hit_p, corr_p = _match_in_blob(t, primary_blob, p_words)
+            if hit_p:
+                score += 10 if hit_p == 2 else 7
+                matched_tokens += 1
+                primary_hits += 1
+                if corr_p and t not in fuzzy_corrections:
+                    fuzzy_corrections[t] = corr_p
+                continue
+
+            hit_s, corr_s = _match_in_blob(t, secondary_blob, s_words)
+            if hit_s:
+                score += 4 if hit_s == 2 else 2
+                matched_tokens += 1
+                if corr_s and t not in fuzzy_corrections:
+                    fuzzy_corrections[t] = corr_s
+                continue
+
+            hit_w, corr_w = _match_in_blob(t, warning_blob, w_words)
+            if hit_w:
+                score += 1
+                matched_tokens += 1
+                if corr_w and t not in fuzzy_corrections:
+                    fuzzy_corrections[t] = corr_w
+
+        if matched_tokens > 0:
+            scored.append((matched_tokens, score + (primary_hits * 3), r))
+
+    scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return [r for _, _, r in scored[:limit]], fuzzy_corrections
+
+
+def _rank_rows_by_tokens(rows: list[dict], tokens: list[str], limit: int = 30) -> list[dict]:
+    matched, _ = _rank_rows_by_tokens_with_matches(rows, tokens, limit=limit, allow_fuzzy=True)
+    return matched
+
+
+def _project_remedy_rows(rows: list[dict]) -> list[dict]:
+    """Project formulation rows with prominent disease/indication, active compounds, safety, and clickable IDs."""
+    out = []
+    for r in rows:
+        mod = (r.get("modern_symptom_mapping") or "").strip()
+        trad = (r.get("traditional_indication") or "").strip()
+        if mod and trad and mod.lower() != trad.lower():
+            treats = f"{mod} | Traditional: {trad}"
+        else:
+            treats = mod or trad or "Not listed"
+        out.append(
+            {
+                "organism_id": r.get("organism_id"),
+                "formulation_name": r.get("formulation_name") or r.get("name"),
+                "scientific_name": r.get("scientific_name"),
+                "tradition": r.get("tradition"),
+                "diseases_and_indications": treats,
+                "active_compounds": r.get("active_compounds"),
+                "safety_severity": r.get("safety_severity"),
+                "evidence_tier": r.get("evidence_tier"),
+            }
+        )
+    return out
+
+
+def _project_repurposing_rows(rows: list[dict]) -> list[dict]:
+    """Project repurposing rows with clear disease, organism, active compound, target gene, score, and clickable IDs."""
+    out = []
+    for r in rows:
+        out.append(
+            {
+                "organism_id": r.get("organism_id"),
+                "inchikey": r.get("inchikey"),
+                "disease_name": r.get("disease_name"),
+                "organism": r.get("organism"),
+                "active_compound": r.get("active_compound"),
+                "gene_symbol": r.get("gene_symbol"),
+                "association_score": r.get("association_score"),
+                "traditions": r.get("traditions"),
+                "repurposing_rationale": r.get("repurposing_rationale"),
+            }
+        )
+    return out
+
+
+def _project_dravyaguna_rows(rows: list[dict]) -> list[dict]:
+    out = []
+    for r in rows:
+        out.append(
+            {
+                "organism_id": r.get("organism_id"),
+                "sanskrit_name": r.get("sanskrit_name"),
+                "scientific_name": r.get("scientific_name"),
+                "therapeutic_class": r.get("therapeutic_class"),
+                "dosha_karma": r.get("dosha_karma"),
+                "virya": r.get("virya"),
+                "active_compounds": r.get("primary_compounds"),
+                "shodhana_required": "Mandatory Shodhana" if r.get("shodhana_required") else "Standard",
+            }
+        )
+    return out
 
 
 class GroundedEthnoAssistant:
@@ -247,11 +421,11 @@ class GroundedEthnoAssistant:
 
         # 1. Shodhana / Upavisha / Visha detoxification
         if any(k in q_lower for k in ("shodhana", "purif", "visha", "upavisha", "critical_toxic_raw", "toxic raw")):
-            rows = self.store.search_remedies(shodhana_only=True, limit=50)
+            rows = self.store.search_remedies(shodhana_only=True, limit=100)
             extra_tokens = [t for t in tokens if t not in {"shodhana", "toxic", "raw", "visha", "upavisha"}]
             matched = _rank_rows_by_tokens(rows, extra_tokens, limit=30) if extra_tokens else rows[:30]
             if matched:
-                return ("PREVALIDATED: search_remedies(shodhana_only=True)", matched)
+                return ("PREVALIDATED: search_remedies(shodhana_only=True)", _project_remedy_rows(matched))
             return None
 
         # 2. Cross-tradition shared compounds
@@ -295,6 +469,7 @@ class GroundedEthnoAssistant:
             if rows:
                 compact = [
                     {
+                        "organism_id": r["organism_id"],
                         "scientific_name": r["scientific_name"],
                         "tradition_count": r["tradition_count"],
                         "traditions": r["traditions"],
@@ -314,14 +489,14 @@ class GroundedEthnoAssistant:
 
         # 4. Drug repurposing / protein targets / disease mapping
         if any(k in q_lower for k in ("repurpos", "target", "mechanism", "gene", "pathway", "protein")):
-            all_rep = self.store.find_repurposing_candidates("", min_score=0.45, limit=250)
+            all_rep = self.store.find_repurposing_candidates("", min_score=0.45, limit=500)
             filter_tokens = [
                 t for t in tokens
                 if t not in {"repurpos", "repurposing", "target", "targets", "mechanism", "pathway", "protein", "disease", "or"}
             ]
             rows = _rank_rows_by_tokens(all_rep, filter_tokens, limit=30) if filter_tokens else all_rep[:30]
             if rows:
-                return ("PREVALIDATED: find_repurposing_candidates()", rows)
+                return ("PREVALIDATED: find_repurposing_candidates()", _project_repurposing_rows(rows))
             return None
 
         # 5. Specific tradition remedy queries (e.g. Maori, Aboriginal, Oceania)
@@ -357,11 +532,11 @@ class GroundedEthnoAssistant:
                 "bush", "oceania", "pacific", "hawaiian", "polynesian", "clinical", "verified", "data",
             }
             extra_tokens = [t for t in tokens if t not in trad_words]
-            rows = self.store.search_remedies("", tradition=trad_filter, limit=60)
+            rows = self.store.search_remedies("", tradition=trad_filter, limit=600)
             if extra_tokens:
-                rows = _rank_rows_by_tokens(rows, extra_tokens, limit=30)
+                rows, _ = _rank_rows_by_tokens_with_matches(rows, extra_tokens, limit=30, allow_fuzzy=False)
             if rows:
-                return (f"PREVALIDATED: search_remedies(tradition='{trad_filter}')", rows[:30])
+                return (f"PREVALIDATED: search_remedies(tradition='{trad_filter}')", _project_remedy_rows(rows[:30]))
 
         return None
 
@@ -487,6 +662,9 @@ class GroundedEthnoAssistant:
             "executed_sql": fallback["executed_sql"],
             "row_count": fallback["row_count"],
             "rows": fallback["rows"],
+            "suggested_search": fallback.get("suggested_search"),
+            "related_repurposing_count": fallback.get("related_repurposing_count", 0),
+            "fuzzy_corrections": fallback.get("fuzzy_corrections") or {},
         }
         yield {"type": "delta", "content": fallback["answer"].replace("\u2014", "; ")}
         yield {"type": "done"}
@@ -533,14 +711,15 @@ class GroundedEthnoAssistant:
 
         # 1. Shodhana / toxic raw Ayurvedic herbs
         if any(k in q_lower for k in ("shodhana", "purif", "visha", "upavisha", "critical_toxic_raw", "toxic raw")):
-            rows = self.store.search_remedies(shodhana_only=True, limit=50)
+            rows = self.store.search_remedies(shodhana_only=True, limit=100)
             ranked = _rank_rows_by_tokens(rows, [t for t in tokens if t not in {"shodhana", "toxic", "raw", "visha", "upavisha"}]) or rows
+            projected = _project_remedy_rows(ranked)
             return {
                 "mode": "deterministic_db_only",
                 "executed_sql": "PREVALIDATED: search_remedies(shodhana_only=True)",
-                "row_count": len(ranked),
-                "rows": ranked,
-                "answer": f"Found {len(ranked)} verified formulations requiring classical Shodhana detoxification or strict processing rules.",
+                "row_count": len(projected),
+                "rows": projected,
+                "answer": f"Found {len(projected)} verified formulations requiring classical Shodhana detoxification or strict processing rules.",
             }
 
         # 1b. Cross-cultural translation & multi-tradition organism concordance
@@ -551,23 +730,25 @@ class GroundedEthnoAssistant:
                 "different name", "different function", "cross-cultural", "cross cultural", "concordance", "compare",
             )
         ):
-            all_cc = self.store.find_cross_cultural_organisms("", min_traditions=2, limit=100)
+            all_cc = self.store.find_cross_cultural_organisms("", min_traditions=2, limit=250)
             filter_tokens = [
                 t for t in tokens
                 if t not in {"translate", "translation", "translations", "called", "known", "same", "different", "name", "names", "function", "functions", "cross", "cultural", "concordance", "compare"}
             ]
-            rows = _rank_rows_by_tokens(all_cc, filter_tokens, limit=25) or all_cc[:25]
+            rows, fuzzy_map = _rank_rows_by_tokens_with_matches(all_cc, filter_tokens, limit=25)
+            rows = rows or all_cc[:25]
             return {
                 "mode": "deterministic_db_only",
                 "executed_sql": "PREVALIDATED: find_cross_cultural_organisms()",
                 "row_count": len(rows),
                 "rows": [
                     {
+                        "organism_id": r["organism_id"],
                         "scientific_name": r["scientific_name"],
                         "tradition_count": r["tradition_count"],
                         "traditions": r["traditions"],
                         "translations": "; ".join(
-                            f"{v['vernacular_name']} ({v['language']} · {v['tradition']})"
+                            f"{v['vernacular_name']} ({v['language']}, {v['tradition']})"
                             for v in r["vernacular_translations"]
                         ),
                         "functions_by_tradition": " | ".join(
@@ -577,49 +758,58 @@ class GroundedEthnoAssistant:
                     }
                     for r in rows
                 ],
+                "fuzzy_corrections": fuzzy_map,
                 "answer": f"Found {len(rows)} organisms cross-referenced across multiple medical traditions with multilingual translations and comparative therapeutic functions.",
             }
 
         # 2. Cross-tradition shared InChIKey molecules
         if any(k in q_lower for k in ("cross", "shared", "both", "overlap", "multiple tradition")):
             primary_only = "lotus" not in q_lower and "all" not in q_lower
-            all_cross = self.store.find_cross_tradition_compounds(primary_only=primary_only, limit=100)
+            all_cross = self.store.find_cross_tradition_compounds(primary_only=primary_only, limit=250)
             filter_tokens = [t for t in tokens if t not in {"cross", "shared", "both", "overlap", "multiple"}]
-            rows = _rank_rows_by_tokens(all_cross, filter_tokens, limit=30) or all_cross[:30]
+            rows, fuzzy_map = _rank_rows_by_tokens_with_matches(all_cross, filter_tokens, limit=30)
+            rows = rows or all_cross[:30]
             return {
                 "mode": "deterministic_db_only",
                 "executed_sql": f"PREVALIDATED: find_cross_tradition_compounds(primary_only={primary_only})",
                 "row_count": len(rows),
                 "rows": rows,
-                "answer": f"Found {len(rows)} canonical molecules (unified by Standard InChIKey) shared independently across multiple traditional medicine systems.",
+                "fuzzy_corrections": fuzzy_map,
+                "answer": f"Found {len(rows)} canonical molecules (unified by Standard International Chemical Identifier Key) shared independently across multiple traditional medical systems.",
             }
 
         # 3. Dravyaguna / Rasa / Virya / Dosha / Rasayana queries
         if any(k in q_lower for k in ("dravyaguna", "rasa", "virya", "vipaka", "dosha", "vata", "pitta", "kapha", "rasayana", "medhya")):
-            all_dg = self.store.list_ayurveda_materia_medica(limit=100)
-            rows = _rank_rows_by_tokens(all_dg, tokens, limit=30) or all_dg[:30]
+            all_dg = self.store.list_ayurveda_materia_medica(limit=200)
+            rows, fuzzy_map = _rank_rows_by_tokens_with_matches(all_dg, tokens, limit=30)
+            rows = rows or all_dg[:30]
+            projected = _project_dravyaguna_rows(rows)
             return {
                 "mode": "deterministic_db_only",
                 "executed_sql": "PREVALIDATED: list_ayurveda_materia_medica()",
-                "row_count": len(rows),
-                "rows": rows,
-                "answer": f"Retrieved {len(rows)} Ayurvedic Dravyaguna monographs (Rasa, Guna, Virya, Vipaka, Dosha Karma & API references).",
+                "row_count": len(projected),
+                "rows": projected,
+                "fuzzy_corrections": fuzzy_map,
+                "answer": f"Retrieved {len(projected)} Ayurvedic Dravyaguna monographs with Rasa, Virya, Dosha Karma, and active compounds.",
             }
 
         # 4. Drug repurposing / target / mechanism queries
         if any(k in q_lower for k in ("repurpos", "target", "mechanism", "gene", "pathway", "clinical", "protein")):
-            all_rep = self.store.find_repurposing_candidates("", min_score=0.45, limit=250)
-            filter_tokens = [t for t in tokens if t not in {"repurpos", "repurposing", "target", "targets", "mechanism", "pathway", "protein"}]
-            rows = _rank_rows_by_tokens(all_rep, filter_tokens, limit=30) or all_rep[:30]
+            all_rep = self.store.find_repurposing_candidates("", min_score=0.40, limit=500)
+            filter_tokens = [t for t in tokens if t not in {"repurpos", "repurposing", "target", "targets", "mechanism", "pathway", "protein", "disease", "or"}]
+            rows, fuzzy_map = _rank_rows_by_tokens_with_matches(all_rep, filter_tokens, limit=30)
+            rows = rows or all_rep[:30]
+            projected = _project_repurposing_rows(rows)
             return {
                 "mode": "deterministic_db_only",
                 "executed_sql": "PREVALIDATED: find_repurposing_candidates()",
-                "row_count": len(rows),
-                "rows": rows,
-                "answer": f"Retrieved {len(rows)} target-validated repurposing pathways linking traditional remedies to modern indications.",
+                "row_count": len(projected),
+                "rows": projected,
+                "fuzzy_corrections": fuzzy_map,
+                "answer": f"Retrieved {len(projected)} target-validated repurposing pathways linking traditional remedies to modern diseases.",
             }
 
-        # 5. General multi-token ranked remedy search
+        # 5. General multi-token + typo-tolerant search across ALL formulations AND Target-Disease Repurposing
         trad_filter = None
         for tname in (
             "Ayurveda",
@@ -646,29 +836,69 @@ class GroundedEthnoAssistant:
             elif "oceania" in q_lower or "pacific" in q_lower or "hawaiian" in q_lower or "polynesian" in q_lower:
                 trad_filter = "Oceania and Pacific Island Traditional Medicine"
 
-        candidates = self.store.search_remedies("", tradition=trad_filter, limit=250)
-        rows = _rank_rows_by_tokens(candidates, tokens, limit=30)
-        if not rows:
-            # Also try repurposing pathways if user asked about a modern disease directly
-            rep_candidates = self.store.find_repurposing_candidates("", min_score=0.45, limit=200)
-            rep_rows = _rank_rows_by_tokens(rep_candidates, tokens, limit=20)
-            if rep_rows:
-                return {
-                    "mode": "deterministic_db_only",
-                    "executed_sql": "PREVALIDATED: find_repurposing_candidates() [multi-token match]",
-                    "row_count": len(rep_rows),
-                    "rows": rep_rows,
-                    "answer": f"Retrieved {len(rep_rows)} target-disease repurposing records matching your query.",
-                }
-            rows = candidates[:15]
+        candidates = self.store.search_remedies("", tradition=trad_filter, limit=1500)
+        rem_rows, fuzzy_rem = _rank_rows_by_tokens_with_matches(candidates, tokens, limit=30)
+
+        rep_candidates = self.store.find_repurposing_candidates("", min_score=0.40, limit=500)
+        rep_rows, fuzzy_rep = _rank_rows_by_tokens_with_matches(rep_candidates, tokens, limit=30)
+
+        fuzzy_map = {**fuzzy_rep, **fuzzy_rem}
+        # Derive clean display search term (using fuzzy correction when user had a typo like 'diabeter' -> 'diabetes')
+        suggested_terms = [fuzzy_map.get(t, t) for t in tokens]
+        suggested_search = " ".join(suggested_terms) if suggested_terms else question.strip()
+        fuzzy_note = ""
+        if fuzzy_map:
+            pairs = ", ".join(f"'{k}' matched '{v}'" for k, v in fuzzy_map.items())
+            fuzzy_note = f" (Fuzzy spelling match applied: {pairs}.)"
+
+        if rem_rows:
+            projected = _project_remedy_rows(rem_rows)
+            rep_note = (
+                f" Also found {len(rep_rows)} target-disease repurposing pathway{'s' if len(rep_rows) != 1 else ''} in Open Targets for '{suggested_search}'."
+                if rep_rows
+                else ""
+            )
+            return {
+                "mode": "deterministic_db_only",
+                "executed_sql": "PREVALIDATED: search_remedies() [full multi-token and typo-tolerant match]",
+                "row_count": len(projected),
+                "rows": projected,
+                "suggested_search": suggested_search,
+                "related_repurposing_count": len(rep_rows),
+                "fuzzy_corrections": fuzzy_map,
+                "answer": (
+                    f"Retrieved {len(projected)} verified formulation record{'s' if len(projected) != 1 else ''} matching '{suggested_search}', "
+                    f"showing diseases and indications treated, active molecules, and safety ratings.{fuzzy_note}{rep_note} "
+                    f"Click any formulation, organism, molecule, or tradition below to open its full dossier."
+                ),
+            }
+
+        if rep_rows:
+            projected_rep = _project_repurposing_rows(rep_rows)
+            return {
+                "mode": "deterministic_db_only",
+                "executed_sql": "PREVALIDATED: find_repurposing_candidates() [multi-token and typo-tolerant match]",
+                "row_count": len(projected_rep),
+                "rows": projected_rep,
+                "suggested_search": suggested_search,
+                "related_repurposing_count": len(projected_rep),
+                "fuzzy_corrections": fuzzy_map,
+                "answer": (
+                    f"Retrieved {len(projected_rep)} target-disease repurposing pathway{'s' if len(projected_rep) != 1 else ''} matching '{suggested_search}'.{fuzzy_note} "
+                    f"Click any disease, organism, or active compound below to inspect its full details."
+                ),
+            }
 
         return {
             "mode": "deterministic_db_only",
-            "executed_sql": "PREVALIDATED: search_remedies() [multi-token ranked]",
-            "row_count": len(rows),
-            "rows": rows,
+            "executed_sql": "PREVALIDATED: search_remedies() + find_repurposing_candidates() [0 matches]",
+            "row_count": 0,
+            "rows": [],
+            "suggested_search": suggested_search,
+            "related_repurposing_count": 0,
+            "fuzzy_corrections": {},
             "answer": (
-                f"Retrieved {len(rows)} verified formulation records directly from the SQLite Knowledge Graph "
-                f"(configure LLM_BASE_URL in .env to enable local Sarvam-M natural-language synthesis)."
+                f"No verified formulation or disease repurposing records matched '{question.strip()}'. "
+                f"Try searching a broader condition (for example diabetes, hypertension, asthma, arthritis, malaria, or insomnia), a botanical name, or a compound name."
             ),
         }

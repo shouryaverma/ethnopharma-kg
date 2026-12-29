@@ -120,23 +120,168 @@
     return rows.length ? rows[0] : null;
   }
 
-  function rankRowsByTokens(rows, tokens, limit = 30) {
-    if (!tokens.length) return rows.slice(0, limit);
-    const scored = [];
-    for (const r of rows) {
-      const blob = Object.values(r)
-        .filter((v) => v !== null && v !== undefined)
-        .map((v) => (typeof v === "object" ? JSON.stringify(v) : String(v)))
-        .join(" ")
-        .toLowerCase();
-      let hits = 0;
-      for (const t of tokens) {
-        if (blob.includes(t)) hits += 1;
+  function boundedLevenshtein(a, b, maxDist = 2) {
+    if (Math.abs(a.length - b.length) > maxDist) return maxDist + 1;
+    if (a === b) return 0;
+    let prev = new Array(b.length + 1);
+    for (let j = 0; j <= b.length; j += 1) prev[j] = j;
+    for (let i = 1; i <= a.length; i += 1) {
+      const curr = new Array(b.length + 1);
+      curr[0] = i;
+      let rowMin = i;
+      for (let j = 1; j <= b.length; j += 1) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        const val = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        curr[j] = val;
+        if (val < rowMin) rowMin = val;
       }
-      if (hits > 0) scored.push([hits, r]);
+      if (rowMin > maxDist) return maxDist + 1;
+      prev = curr;
     }
-    scored.sort((a, b) => b[0] - a[0]);
-    return scored.slice(0, limit).map((pair) => pair[1]);
+    return prev[b.length];
+  }
+
+  const PRIMARY_MATCH_FIELDS = new Set([
+    "formulation_name", "name", "scientific_name", "organism", "sanskrit_name",
+    "vernacular_names", "translations", "disease_name", "modern_symptom_mapping",
+    "traditional_indication", "diseases_and_indications", "functions_by_tradition",
+    "active_compounds", "active_compound", "compound_name", "preferred_name",
+    "gene_symbol", "target_name", "tradition", "traditions", "therapeutic_class",
+  ]);
+  const WARNING_ONLY_FIELDS = new Set(["toxicity_and_contraindications", "cyp_interactions", "bioavailability_notes"]);
+
+  function rankRowsByTokensWithMatches(rows, tokens, limit = 30, allowFuzzy = true) {
+    if (!tokens.length) return { rows: rows.slice(0, limit), fuzzyCorrections: {} };
+    const scored = [];
+    const fuzzyCorrections = {};
+
+    const matchInBlob = (t, blob, cache) => {
+      if (!blob) return [0, null];
+      if (blob.includes(t)) return [2, null];
+      if (allowFuzzy && t.length >= 5 && /^[a-z]+$/.test(t)) {
+        if (!cache.words) {
+          cache.words = Array.from(new Set(blob.match(/[a-z]{4,}/g) || []));
+        }
+        const maxD = t.length >= 8 ? 2 : 1;
+        const prefixLen = t.length >= 7 ? 3 : 2;
+        const pref = t.slice(0, prefixLen);
+        let bestW = null;
+        let bestD = maxD + 1;
+        for (const w of cache.words) {
+          if (!w.startsWith(pref)) continue;
+          const d = boundedLevenshtein(t, w, maxD);
+          if (d < bestD) {
+            bestD = d;
+            bestW = w;
+            if (d === 1) break;
+          }
+        }
+        if (bestW) return [1, bestW];
+      }
+      return [0, null];
+    };
+
+    for (const r of rows) {
+      const pParts = [];
+      const sParts = [];
+      const wParts = [];
+      for (const [k, v] of Object.entries(r)) {
+        if (v === null || v === undefined) continue;
+        const str = typeof v === "object" ? JSON.stringify(v) : String(v);
+        if (PRIMARY_MATCH_FIELDS.has(k)) pParts.push(str);
+        else if (WARNING_ONLY_FIELDS.has(k)) wParts.push(str);
+        else sParts.push(str);
+      }
+      const primaryBlob = pParts.join(" ").toLowerCase();
+      const secondaryBlob = sParts.join(" ").toLowerCase();
+      const warningBlob = wParts.join(" ").toLowerCase();
+
+      const pCache = { words: null };
+      const sCache = { words: null };
+      const wCache = { words: null };
+      let score = 0;
+      let matchedTokens = 0;
+      let primaryHits = 0;
+
+      for (const t of tokens) {
+        const [hp, cp] = matchInBlob(t, primaryBlob, pCache);
+        if (hp) {
+          score += hp === 2 ? 10 : 7;
+          matchedTokens += 1;
+          primaryHits += 1;
+          if (cp && !fuzzyCorrections[t]) fuzzyCorrections[t] = cp;
+          continue;
+        }
+        const [hs, cs] = matchInBlob(t, secondaryBlob, sCache);
+        if (hs) {
+          score += hs === 2 ? 4 : 2;
+          matchedTokens += 1;
+          if (cs && !fuzzyCorrections[t]) fuzzyCorrections[t] = cs;
+          continue;
+        }
+        const [hw, cw] = matchInBlob(t, warningBlob, wCache);
+        if (hw) {
+          score += 1;
+          matchedTokens += 1;
+          if (cw && !fuzzyCorrections[t]) fuzzyCorrections[t] = cw;
+        }
+      }
+      if (matchedTokens > 0) scored.push([matchedTokens, score + primaryHits * 3, r]);
+    }
+    scored.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]));
+    return { rows: scored.slice(0, limit).map((item) => item[2]), fuzzyCorrections };
+  }
+
+  function rankRowsByTokens(rows, tokens, limit = 30) {
+    return rankRowsByTokensWithMatches(rows, tokens, limit, true).rows;
+  }
+
+  function projectRemedyRows(rows) {
+    return rows.map((r) => {
+      const mod = String(r.modern_symptom_mapping || "").trim();
+      const trad = String(r.traditional_indication || "").trim();
+      const treats =
+        mod && trad && mod.toLowerCase() !== trad.toLowerCase()
+          ? `${mod} | Traditional: ${trad}`
+          : mod || trad || "Not listed";
+      return {
+        organism_id: r.organism_id,
+        formulation_name: r.formulation_name || r.name,
+        scientific_name: r.scientific_name,
+        tradition: r.tradition,
+        diseases_and_indications: treats,
+        active_compounds: r.active_compounds,
+        safety_severity: r.safety_severity,
+        evidence_tier: r.evidence_tier,
+      };
+    });
+  }
+
+  function projectRepurposingRows(rows) {
+    return rows.map((r) => ({
+      organism_id: r.organism_id,
+      inchikey: r.inchikey,
+      disease_name: r.disease_name,
+      organism: r.organism,
+      active_compound: r.active_compound,
+      gene_symbol: r.gene_symbol,
+      association_score: r.association_score,
+      traditions: r.traditions,
+      repurposing_rationale: r.repurposing_rationale,
+    }));
+  }
+
+  function projectDravyagunaRows(rows) {
+    return rows.map((r) => ({
+      organism_id: r.organism_id,
+      sanskrit_name: r.sanskrit_name,
+      scientific_name: r.scientific_name,
+      therapeutic_class: r.therapeutic_class,
+      dosha_karma: r.dosha_karma,
+      virya: r.virya,
+      active_compounds: r.primary_compounds,
+      shodhana_required: r.shodhana_required ? "Mandatory Shodhana" : "Standard",
+    }));
   }
 
   async function getStats() {
@@ -712,11 +857,38 @@
   async function getOrganism(identifier) {
     const db = await getDb();
     const key = String(identifier || "").trim();
-    const org = queryOne(
+    if (!key) return null;
+    let org = queryOne(
       db,
-      "SELECT * FROM organisms WHERE UPPER(organism_id) = UPPER(?) OR LOWER(scientific_name) = LOWER(?) LIMIT 1",
-      [key, key]
+      `
+      SELECT * FROM organisms
+      WHERE UPPER(organism_id) = UPPER(?)
+         OR LOWER(scientific_name) = LOWER(?)
+         OR LOWER(scientific_name) LIKE LOWER(?)
+      ORDER BY
+          CASE
+              WHEN UPPER(organism_id) = UPPER(?) THEN 0
+              WHEN LOWER(scientific_name) = LOWER(?) THEN 1
+              ELSE 2
+          END,
+          LENGTH(scientific_name)
+      LIMIT 1
+      `,
+      [key, key, `${key} (%`, key, key]
     );
+    if (!org) {
+      org = queryOne(
+        db,
+        `
+        SELECT o.* FROM organisms o
+        JOIN vernacular_names vn ON vn.organism_id = o.organism_id
+        WHERE LOWER(vn.vernacular_name) = LOWER(?)
+           OR LOWER(COALESCE(vn.transliteration, '')) = LOWER(?)
+        LIMIT 1
+        `,
+        [key, key]
+      );
+    }
     if (!org) return null;
     const oid = org.organism_id;
     let nativeRegions = [];
@@ -791,10 +963,10 @@
     );
 
     if (/(shodhana|purif|visha|upavisha|critical_toxic_raw|toxic raw)/.test(qLower)) {
-      const { results } = await getRemedies({ shodhana_only: true, limit: 50 });
+      const { results } = await getRemedies({ shodhana_only: true, limit: 100 });
       const extra = tokens.filter((t) => !["shodhana", "toxic", "raw", "visha", "upavisha"].includes(t));
       const ranked = rankRowsByTokens(results, extra, 30);
-      const rows = ranked.length ? ranked : results.slice(0, 30);
+      const rows = projectRemedyRows(ranked.length ? ranked : results.slice(0, 30));
       return {
         mode: "deterministic_db_only",
         executed_sql: "PREVALIDATED: search_remedies(shodhana_only=True)",
@@ -805,13 +977,14 @@
     }
 
     if (/(translat|called|also known|other name|same plant|same herb|different name|different function|cross-cultural|cross cultural|concordance|compare)/.test(qLower)) {
-      const { results } = await getCrossCultural({ q: "", min_traditions: 2, limit: 100 });
+      const { results } = await getCrossCultural({ q: "", min_traditions: 2, limit: 250 });
       const filterTokens = tokens.filter(
         (t) => !["translate", "translation", "translations", "called", "known", "same", "different", "name", "names", "function", "functions", "cross", "cultural", "concordance", "compare"].includes(t)
       );
-      const matched = rankRowsByTokens(results, filterTokens, 25);
+      const { rows: matched, fuzzyCorrections } = rankRowsByTokensWithMatches(results, filterTokens, 25);
       const picked = matched.length ? matched : results.slice(0, 25);
       const rows = picked.map((r) => ({
+        organism_id: r.organism_id,
         scientific_name: r.scientific_name,
         tradition_count: r.tradition_count,
         traditions: r.traditions,
@@ -823,49 +996,53 @@
         executed_sql: "PREVALIDATED: find_cross_cultural_organisms()",
         row_count: rows.length,
         rows,
+        fuzzy_corrections: fuzzyCorrections,
         answer: `Found ${rows.length} organisms cross-referenced across multiple medical traditions with multilingual translations and comparative therapeutic functions.`,
       };
     }
 
     if (/(cross|shared|both|overlap|multiple tradition)/.test(qLower)) {
       const primaryOnly = !qLower.includes("lotus") && !qLower.includes("all");
-      const { results } = await getCrossTradition({ primary_only: primaryOnly, limit: 100 });
+      const { results } = await getCrossTradition({ primary_only: primaryOnly, limit: 250 });
       const filterTokens = tokens.filter((t) => !["cross", "shared", "both", "overlap", "multiple"].includes(t));
-      const matched = rankRowsByTokens(results, filterTokens, 30);
+      const { rows: matched, fuzzyCorrections } = rankRowsByTokensWithMatches(results, filterTokens, 30);
       const rows = matched.length ? matched : results.slice(0, 30);
       return {
         mode: "deterministic_db_only",
         executed_sql: `PREVALIDATED: find_cross_tradition_compounds(primary_only=${primaryOnly})`,
         row_count: rows.length,
         rows,
+        fuzzy_corrections: fuzzyCorrections,
         answer: `Found ${rows.length} canonical molecules unified by Standard International Chemical Identifier Key shared independently across multiple traditional medical systems.`,
       };
     }
 
     if (/(dravyaguna|rasa|virya|vipaka|dosha|vata|pitta|kapha|rasayana|medhya)/.test(qLower)) {
-      const { results } = await getAyurveda({ limit: 100 });
-      const matched = rankRowsByTokens(results, tokens, 30);
-      const rows = matched.length ? matched : results.slice(0, 30);
+      const { results } = await getAyurveda({ limit: 200 });
+      const { rows: matched, fuzzyCorrections } = rankRowsByTokensWithMatches(results, tokens, 30);
+      const rows = projectDravyagunaRows(matched.length ? matched : results.slice(0, 30));
       return {
         mode: "deterministic_db_only",
         executed_sql: "PREVALIDATED: list_ayurveda_materia_medica()",
         row_count: rows.length,
         rows,
+        fuzzy_corrections: fuzzyCorrections,
         answer: `Retrieved ${rows.length} Ayurvedic Dravyaguna monographs with pharmacopoeial references.`,
       };
     }
 
     if (/(repurpos|target|mechanism|gene|pathway|clinical|protein)/.test(qLower)) {
-      const { results } = await getRepurposing({ min_score: 0.45, limit: 250 });
+      const { results } = await getRepurposing({ min_score: 0.4, limit: 500 });
       const filterTokens = tokens.filter((t) => !["repurpos", "repurposing", "target", "targets", "mechanism", "pathway", "protein", "disease", "or"].includes(t));
-      const matched = rankRowsByTokens(results, filterTokens, 30);
-      const rows = matched.length ? matched : results.slice(0, 30);
+      const { rows: matched, fuzzyCorrections } = rankRowsByTokensWithMatches(results, filterTokens, 30);
+      const rows = projectRepurposingRows(matched.length ? matched : results.slice(0, 30));
       return {
         mode: "deterministic_db_only",
         executed_sql: "PREVALIDATED: find_repurposing_candidates()",
         row_count: rows.length,
         rows,
-        answer: `Retrieved ${rows.length} target-validated repurposing pathways linking traditional remedies to modern indications.`,
+        fuzzy_corrections: fuzzyCorrections,
+        answer: `Retrieved ${rows.length} target-validated repurposing pathways linking traditional remedies to modern diseases.`,
       };
     }
 
@@ -896,15 +1073,58 @@
       else if (/(oceania|pacific|hawaiian|polynesian)/.test(qLower)) tradFilter = "Oceania and Pacific Island Traditional Medicine";
     }
 
-    const { results } = await getRemedies({ tradition: tradFilter, limit: 250 });
-    const matched = rankRowsByTokens(results, tokens, 30);
-    const rows = matched.length ? matched : results.slice(0, 15);
+    const { results: remCandidates } = await getRemedies({ tradition: tradFilter, limit: 1500 });
+    const { rows: remMatched, fuzzyCorrections: fuzzyRem } = rankRowsByTokensWithMatches(remCandidates, tokens, 30);
+
+    const { results: repCandidates } = await getRepurposing({ min_score: 0.4, limit: 500 });
+    const { rows: repMatched, fuzzyCorrections: fuzzyRep } = rankRowsByTokensWithMatches(repCandidates, tokens, 30);
+
+    const fuzzyCorrections = { ...fuzzyRep, ...fuzzyRem };
+    const suggestedTerms = tokens.map((t) => fuzzyCorrections[t] || t);
+    const suggestedSearch = suggestedTerms.length ? suggestedTerms.join(" ") : String(question || "").trim();
+    const fuzzyPairs = Object.entries(fuzzyCorrections).map(([k, v]) => `'${k}' matched '${v}'`);
+    const fuzzyNote = fuzzyPairs.length ? ` (Fuzzy spelling match applied: ${fuzzyPairs.join(", ")}.)` : "";
+
+    if (remMatched.length) {
+      const rows = projectRemedyRows(remMatched);
+      const repNote = repMatched.length
+        ? ` Also found ${repMatched.length} target-disease repurposing pathway${repMatched.length === 1 ? "" : "s"} in Open Targets for '${suggestedSearch}'.`
+        : "";
+      return {
+        mode: "deterministic_db_only",
+        executed_sql: "PREVALIDATED: search_remedies() [browser SQLite full multi-token and typo-tolerant match]",
+        row_count: rows.length,
+        rows,
+        suggested_search: suggestedSearch,
+        related_repurposing_count: repMatched.length,
+        fuzzy_corrections: fuzzyCorrections,
+        answer: `Retrieved ${rows.length} verified formulation record${rows.length === 1 ? "" : "s"} matching '${suggestedSearch}', showing diseases and indications treated, active molecules, and safety ratings.${fuzzyNote}${repNote} Click any formulation, organism, molecule, or tradition below to open its full dossier.`,
+      };
+    }
+
+    if (repMatched.length) {
+      const rows = projectRepurposingRows(repMatched);
+      return {
+        mode: "deterministic_db_only",
+        executed_sql: "PREVALIDATED: find_repurposing_candidates() [browser SQLite multi-token and typo-tolerant match]",
+        row_count: rows.length,
+        rows,
+        suggested_search: suggestedSearch,
+        related_repurposing_count: rows.length,
+        fuzzy_corrections: fuzzyCorrections,
+        answer: `Retrieved ${rows.length} target-disease repurposing pathway${rows.length === 1 ? "" : "s"} matching '${suggestedSearch}'.${fuzzyNote} Click any disease, organism, or active compound below to inspect its full details.`,
+      };
+    }
+
     return {
       mode: "deterministic_db_only",
-      executed_sql: "PREVALIDATED: search_remedies() [browser SQLite deterministic]",
-      row_count: rows.length,
-      rows,
-      answer: `Retrieved ${rows.length} verified formulation records directly from the browser SQLite Knowledge Graph.`,
+      executed_sql: "PREVALIDATED: search_remedies() + find_repurposing_candidates() [0 matches]",
+      row_count: 0,
+      rows: [],
+      suggested_search: suggestedSearch,
+      related_repurposing_count: 0,
+      fuzzy_corrections: {},
+      answer: `No verified formulation or disease repurposing records matched '${String(question || "").trim()}'. Try searching a broader condition (for example diabetes, hypertension, asthma, arthritis, malaria, or insomnia), a botanical name, or a compound name.`,
     };
   }
 

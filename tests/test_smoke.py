@@ -263,6 +263,26 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertEqual(out_dg["mode"], "deterministic_db_only")
         self.assertGreaterEqual(out_dg["row_count"], 3)
 
+        # Typo-tolerant disease search ('diabeter' -> 'diabetes') must surface diseases_and_indications + organism_id
+        out_typo = assistant.ask("diabeter")
+        self.assertEqual(out_typo["mode"], "deterministic_db_only")
+        self.assertGreaterEqual(out_typo["row_count"], 5)
+        self.assertIn("diabeter", out_typo.get("fuzzy_corrections", {}))
+        first_row = out_typo["rows"][0]
+        self.assertIn("diseases_and_indications", first_row)
+        self.assertIn("organism_id", first_row)
+        self.assertIn("formulation_name", first_row)
+        self.assertTrue(
+            "diabet" in first_row["diseases_and_indications"].lower()
+            or "glycem" in first_row["diseases_and_indications"].lower()
+            or "prameha" in first_row["diseases_and_indications"].lower()
+        )
+
+        # Organism dossier lookup works by ID, exact scientific name, synonym prefix, and vernacular name
+        self.assertIsNotNone(self.store.get_organism_dossier("Curcuma longa"))
+        self.assertIsNotNone(self.store.get_organism_dossier("Eclipta prostrata"))
+        self.assertIsNotNone(self.store.get_organism_dossier("Ashwagandha"))
+
     def test_etl_helpers_and_exporters(self):
         self.assertTrue(is_valid_inchikey("YBHILYKTIRIUTE-UHFFFAOYSA-N"))
         self.assertEqual(normalize_formula("C₁₀H₁₈O"), "C10H18O")
@@ -605,6 +625,9 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertEqual(client.get("/api/repurposing?q=Parkinson").status_code, 200)
         self.assertEqual(client.get("/api/compound/Berberine").status_code, 200)
         self.assertEqual(client.get("/api/organism/ORG_BACOPA_MONNIERI").status_code, 200)
+        self.assertEqual(client.get("/api/organism/Curcuma%20longa").status_code, 200)
+        self.assertEqual(client.get("/api/organism/Eclipta%20prostrata").status_code, 200)
+        self.assertEqual(client.get("/api/organism/Ashwagandha").status_code, 200)
         self.assertEqual(client.post("/api/sql", json={"sql": "DROP TABLE organisms"}).status_code, 400)
 
 
