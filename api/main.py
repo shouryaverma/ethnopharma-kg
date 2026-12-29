@@ -58,7 +58,7 @@ def api_remedies(
     safety: str = "all",
     kingdom: str = "all",
     shodhana_only: bool = False,
-    limit: int = Query(250, ge=1, le=500),
+    limit: int = Query(600, ge=1, le=2000),
 ):
     res = store.search_remedies(
         query=q,
@@ -78,7 +78,7 @@ def api_ayurveda(
     virya: str = "all",
     dosha: str = "all",
     shodhana_only: bool = False,
-    limit: int = Query(250, ge=1, le=500),
+    limit: int = Query(600, ge=1, le=2000),
 ):
     res = store.list_ayurveda_materia_medica(
         query=q,
@@ -111,7 +111,7 @@ def api_cross_tradition(
 def api_cross_cultural(
     q: str = "",
     min_traditions: int = Query(2, ge=2, le=10),
-    limit: int = Query(120, ge=1, le=300),
+    limit: int = Query(250, ge=1, le=500),
 ):
     res = store.find_cross_cultural_organisms(
         query=q,

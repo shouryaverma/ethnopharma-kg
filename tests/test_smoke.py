@@ -33,13 +33,13 @@ class TestEthnoPharmaKG(unittest.TestCase):
 
     def test_seed_counts_full_tradition_names_and_all_four_kingdoms(self):
         stats = self.store.get_summary_stats()
-        self.assertGreaterEqual(stats["organisms"], 240)
+        self.assertGreaterEqual(stats["organisms"], 385)
         self.assertGreaterEqual(stats["ayurveda_dravyaguna"], 100)
-        self.assertGreaterEqual(stats["compounds"], 285)
-        self.assertGreaterEqual(stats["formulations"], 315)
+        self.assertGreaterEqual(stats["compounds"], 360)
+        self.assertGreaterEqual(stats["formulations"], 510)
         self.assertGreaterEqual(stats["protein_targets"], 60)
         self.assertGreaterEqual(stats["diseases"], 25)
-        self.assertGreaterEqual(stats["cross_cultural_organisms"], 50)
+        self.assertGreaterEqual(stats["cross_cultural_organisms"], 95)
 
         expected_traditions = (
             "Ayurveda",
@@ -57,15 +57,13 @@ class TestEthnoPharmaKG(unittest.TestCase):
         )
         for trad in expected_traditions:
             self.assertIn(trad, stats["traditions"])
-            rows = self.store.search_remedies("", tradition=trad, limit=200)
+            rows = self.store.search_remedies("", tradition=trad, limit=600)
             self.assertGreaterEqual(len(rows), 13, f"Expected at least 13 formulations in {trad}, found {len(rows)}")
         self.assertNotIn("TCM", stats["traditions"])
 
-        for kingdom in ("plant", "animal", "fungus", "mineral"):
-            rows = execute_sandboxed_sql(self.db_path, f"SELECT scientific_name FROM organisms WHERE kingdom = '{kingdom}'")
-            self.assertGreaterEqual(len(rows), 1, f"Expected at least 1 organism in kingdom '{kingdom}'")
-        fungi = execute_sandboxed_sql(self.db_path, "SELECT scientific_name FROM organisms WHERE kingdom = 'fungus'")
-        self.assertGreaterEqual(len(fungi), 3)
+        for kingdom, min_cnt in (("plant", 350), ("animal", 9), ("fungus", 6), ("mineral", 3)):
+            rows = execute_sandboxed_sql(self.db_path, f"SELECT COUNT(*) AS cnt FROM organisms WHERE kingdom = '{kingdom}'")
+            self.assertGreaterEqual(rows[0]["cnt"], min_cnt, f"Expected at least {min_cnt} organisms in kingdom '{kingdom}'")
 
     def test_no_tcm_short_form_in_database_or_ui(self):
         tcm_rows = execute_sandboxed_sql(
@@ -89,6 +87,7 @@ class TestEthnoPharmaKG(unittest.TestCase):
             "api/static/static_engine.js",
             "api/main.py",
             "etl/deduplicate.py",
+            "etl/ingest_tcm_excel.py",
             "scripts/build_static_site.py",
             "data/seed_ethnopharma.json",
             "training/build_training_dataset.py",
@@ -549,6 +548,46 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertEqual(after_total_ashwa, 5)
         self.assertEqual(before_total_ashwa - 1, 5)
 
+    def test_excel_ingestion_safety_overrides_and_smart_routing(self):
+        # 1. Reynoutria multiflora collapsed all 4 Excel rows into 1 high-risk Traditional Chinese Medicine formulation
+        hsw = self.store.search_remedies("He Shou Wu")
+        self.assertEqual(len(hsw), 1)
+        self.assertEqual(hsw[0]["safety_severity"], "high")
+        self.assertIn("hepatotoxicity", hsw[0]["toxicity_and_contraindications"].lower())
+
+        # 2. Areca catechu carries high carcinogenicity override and bridges Ayurveda + Traditional Chinese Medicine
+        areca = self.store.search_remedies("Areca catechu")
+        self.assertEqual({r["tradition"] for r in areca}, {"Ayurveda", "Traditional Chinese Medicine"})
+        for r in areca:
+            self.assertEqual(r["safety_severity"], "high")
+            self.assertIn("carcinogen", r["toxicity_and_contraindications"].lower())
+
+        # 3. Gloydius halys is animal kingdom with critical_toxic_raw; Sodium Sulfate is mineral kingdom
+        viper = self.store.search_remedies("Gloydius halys")
+        self.assertEqual(len(viper), 1)
+        self.assertEqual(viper[0]["kingdom"], "animal")
+        self.assertEqual(viper[0]["safety_severity"], "critical_toxic_raw")
+
+        mang = self.store.search_remedies("Mang Xiao")
+        self.assertEqual(len(mang), 1)
+        self.assertEqual(mang[0]["kingdom"], "mineral")
+
+        # 4. Indian-only Ayurvedic herbs were NOT falsely duplicated into Traditional Chinese Medicine
+        bacopa = self.store.search_remedies("Bacopa monnieri")
+        self.assertEqual({r["tradition"] for r in bacopa}, {"Ayurveda"})
+        rasna = self.store.search_remedies("Pluchea lanceolata")
+        self.assertEqual({r["tradition"] for r in rasna}, {"Ayurveda"})
+        self.assertEqual(rasna[0]["safety_severity"], "moderate")
+        musli = self.store.search_remedies("Chlorophytum borivilianum")
+        self.assertEqual({r["tradition"] for r in musli}, {"Ayurveda"})
+
+        # 5. Zero same-culture duplicate formulations anywhere in the seeded database
+        dups = execute_sandboxed_sql(
+            self.db_path,
+            "SELECT organism_id, tradition, COUNT(*) AS cnt FROM formulations GROUP BY organism_id, tradition HAVING cnt > 1",
+        )
+        self.assertEqual(len(dups), 0)
+
     def test_fastapi_endpoints_and_ui(self):
         client = TestClient(app)
         self.assertEqual(client.get("/").status_code, 200)
@@ -556,6 +595,9 @@ class TestEthnoPharmaKG(unittest.TestCase):
         self.assertEqual(client.get("/static/app.js").status_code, 200)
         self.assertEqual(client.get("/api/stats").status_code, 200)
         self.assertEqual(client.get("/api/ayurveda?shodhana_only=true").status_code, 200)
+        rem_all = client.get("/api/remedies?limit=1500")
+        self.assertEqual(rem_all.status_code, 200)
+        self.assertGreaterEqual(rem_all.json()["count"], 510)
         self.assertEqual(client.get("/api/remedies?tradition=Ayurveda").status_code, 200)
         self.assertEqual(client.get("/api/remedies?tradition=Traditional%20Chinese%20Medicine").status_code, 200)
         self.assertEqual(client.get("/api/cross-cultural?q=Ashwagandha").status_code, 200)

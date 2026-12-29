@@ -613,7 +613,7 @@ async function ensureRemedyIndex() {
       safety: "all",
       kingdom: "all",
       shodhana_only: "false",
-      limit: "500",
+      limit: "1500",
     }).then((data) => {
       state.remedyIndex = buildRemedyVectorIndex(data.results || []);
       return state.remedyIndex;
